@@ -10,6 +10,30 @@
           content="width=device-width, initial-scale=1.0">
 
     <meta name="theme-color" content="#09090B">
+    <link rel="canonical" href="https://prakash-dehuri.github.io/">
+
+    <script>
+        function removeUtmParameters() {
+            const url = new URL(location.href);
+            if (!url.search) return;
+
+            // Decode keys for matching, but keep all other query fields byte-for-byte.
+            const fields = url.search.slice(1).split("&");
+            const kept = fields.filter(field => {
+                const [key] = new URLSearchParams("?" + field).keys();
+                return !/^utm_/i.test(key);
+            });
+            if (kept.length === fields.length) return;
+
+            const query = kept.join("&");
+            url.search = query ? "?" + query : "";
+            history.replaceState(history.state, "", url.href);
+        }
+
+        removeUtmParameters();
+        window.addEventListener("popstate", removeUtmParameters);
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="./assets/pd.svg">
 
     <meta name="description"

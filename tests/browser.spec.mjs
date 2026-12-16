@@ -43,6 +43,30 @@ test.afterEach(async ({ page }) => {
     expect(errors.get(page)).toEqual([]);
 });
 
+test("UTM cleanup preserves query encoding, fragments and browser history", async ({ page, baseURL }) => {
+    await page.addInitScript(() => {
+        history.replaceState({ section: "about" }, "");
+        window.initialHistoryLength = history.length;
+    });
+    const query = "lang=bn&topic=AI%20tools&topic=C%2B%2B&flag&empty=&ref=utm_source%3Dpartner";
+    await page.goto("/?utm_source=chatgpt.com&" + query + "&UTM_Medium=social&utm_source=other&%75tm_campaign=spring#about");
+    await expect(page).toHaveURL(baseURL + "/?" + query + "#about");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://prakash-dehuri.github.io/");
+    expect(await page.evaluate(() => history.length === window.initialHistoryLength)).toBe(true);
+    expect(await page.evaluate(() => history.state)).toEqual({ section: "about" });
+    await expect(page.locator("#about")).toBeInViewport();
+
+    await page.evaluate(() => {
+        history.pushState({ section: "skills" }, "", "/?utm_source=chatgpt.com&utm_id=42#skills");
+        history.pushState(null, "", "/?non_utm_source=keep#projects");
+        history.back();
+    });
+    await expect(page).toHaveURL(baseURL + "/#skills");
+    expect(await page.evaluate(() => history.state)).toEqual({ section: "skills" });
+    await page.goForward();
+    await expect(page).toHaveURL(baseURL + "/?non_utm_source=keep#projects");
+});
+
 test("portrait, neural canvas, typography and section reveals", async ({ page }, info) => {
     const reduced = info.project.name === "reduced";
     await page.locator(".profile-photo").evaluate(img => img.decode());
