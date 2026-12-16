@@ -1,0 +1,155 @@
+import { test, expect } from "@playwright/test";
+
+const errors = new WeakMap();
+test.beforeEach(async ({ page, baseURL }) => {
+    const problems = [];
+    errors.set(page, problems);
+    // Require cold network loads for every asset. Forward every request unchanged.
+    await page.route("**/*", route => route.continue());
+    page.on("request", req => {
+        const url = new URL(req.url());
+        if (url.protocol.startsWith("http") && url.origin !== baseURL) {
+            problems.push("External dependency " + url.href);
+        }
+    });
+    page.on("requestfailed", req => problems.push(req.url() + " " + req.failure()?.errorText));
+    page.on("pageerror", error => problems.push(error.message));
+    page.on("console", message => {
+        if (message.type() === "error") problems.push(message.location().url + " " + message.text());
+        if (message.type() === "warning") console.warn(message.text());
+    });
+    page.on("response", res => {
+        if (res.status() >= 400) problems.push(res.status() + " " + res.url());
+    });
+    // Record short-lived SplitText nodes and decoding states before page load.
+    await page.addInitScript(() => {
+        window.motion = { subtitles: [], split: new Set(), decoded: new Set() };
+        new MutationObserver(records => {
+            for (const record of records) {
+                const el = record.target;
+                if (el.id === "typingText") window.motion.subtitles.push(el.textContent);
+                if (el.classList?.contains("decoding")) window.motion.decoded.add(el);
+                const block = el.closest?.("h1,h2,h3,p");
+                if (block?.querySelector("i")) window.motion.split.add(block);
+            }
+        }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    });
+    await page.goto("/");
+    await expect(page.locator("#loader")).toBeHidden();
+    await expect(page.locator(".profile-photo")).toBeVisible();
+});
+
+test.afterEach(async ({ page }) => {
+    expect(errors.get(page)).toEqual([]);
+});
+
+test("portrait, neural canvas, typography and section reveals", async ({ page }, info) => {
+    const reduced = info.project.name === "reduced";
+    await page.locator(".profile-photo").evaluate(img => img.decode());
+    await page.locator('link[rel="icon"]').evaluate(async link => {
+        const image = new Image();
+        image.src = link.href;
+        await image.decode();
+    });
+    expect(await page.evaluate(async () => {
+        await document.fonts.ready;
+        return [...document.fonts].filter(font => font.status === "loaded").map(font => font.family.replaceAll('"', ''));
+    })).toEqual(expect.arrayContaining(["Syne", "Space Grotesk"]));
+    await expect(page.locator("#neural-background canvas")).toBeVisible();
+    await expect(page.locator(".anime-background")).toHaveCSS("background-image", /radial-gradient/);
+    const lab = page.locator(".lab-window");
+    await expect(lab).toHaveCSS("background-image", /crimson-lab/);
+    await lab.evaluate(async el => {
+        const art = new Image();
+        art.src = getComputedStyle(el).backgroundImage.split('"')[1];
+        await art.decode();
+    });
+    await expect(page.locator(".lab-mist")).toHaveCSS("animation-name", reduced ? "none" : "mistDrift");
+    await expect(page.locator(".surname")).toHaveCSS("background-image", /linear-gradient/);
+    if (!reduced) {
+        await expect(page.locator(".given-name i")).toHaveCount(7);
+        await page.waitForFunction(() => window.motion.decoded.has(document.querySelector(".surname")));
+        await expect(page.locator(".surname")).toHaveText("DEHURI.");
+        await page.waitForFunction(() => window.motion.subtitles.some((text, i, all) =>
+            i > 1 && text.length < all[i - 1].length));
+        await expect(page.locator(".hero-visual")).toHaveCSS("opacity", "1");
+        if (info.project.name === "desktop") {
+            await page.mouse.move(100, 250);
+            await expect(page.locator(".hero-title")).toHaveCSS("transform", /matrix3d/);
+            await page.locator(".primary-btn").first().hover();
+            await expect(page.locator(".primary-btn").first()).toHaveCSS("text-shadow", /rgb/);
+        }
+    }
+    await info.attach("Hero", { body: await page.screenshot(), contentType: "image/png" });
+    for (const block of await page.locator(".section h2, .section h3, .section p, .agent-status, footer p").all()) {
+        await block.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+        await expect(block).toHaveCSS("opacity", "1");
+        await expect(block.locator("i")).toHaveCount(0);
+    }
+    if (reduced) {
+        await expect(page.locator("#typingText")).toHaveText("AI & ML Enthusiast");
+        expect(await page.evaluate(() => motion.split.size + motion.decoded.size)).toBe(0);
+        expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === "running").length)).toBe(0);
+    } else {
+        await expect.poll(() => page.evaluate(() => [...document.querySelectorAll(".agent-status")]
+            .every(el => motion.decoded.has(el)))).toBe(true);
+        expect(await page.evaluate(() => [...document.querySelectorAll(".hero-description, .section h2, .section h3, .section p, footer p")]
+            .filter(el => !motion.split.has(el)).map(el => el.textContent.trim()))).toEqual([]);
+    }
+    await expect(page.locator("footer a").last()).toBeInViewport();
+    await page.locator("footer a").last().click();
+    await expect(page.locator("#home")).toBeInViewport();
+});
+
+test("responsive layout, navigation and buttons", async ({ page }) => {
+    const menu = page.locator("#menuBtn");
+    for (const link of await page.locator("#navLinks a").all()) {
+        if (await menu.isVisible()) await menu.click();
+        const target = await link.getAttribute("href");
+        await link.click();
+        await expect(page.locator(target)).toBeInViewport();
+        await expect(menu).toHaveAttribute("aria-expanded", "false");
+    }
+    for (const link of await page.locator(".hero-buttons a, .hire-btn, .scroll-indicator").all()) {
+        if (!await link.isVisible()) continue;
+        const target = await link.getAttribute("href");
+        await link.click();
+        await expect(page.locator(target)).toBeInViewport();
+    }
+    await expect(page.locator(".contact-buttons a").first()).toHaveAttribute("href", /^mailto:/);
+    await expect(page.locator(".contact-buttons a").last()).toHaveAttribute("href", /^https:\/\/github.com\//);
+    expect(await page.locator("#home").evaluate(el => el.scrollLeft)).toBe(0);
+    expect(await page.evaluate(() => {
+        const overflow = [...document.querySelectorAll(".hero-title, .profile-photo, .section h2, article, .contact-buttons, #pd-launch")]
+            .filter(el => {
+                const rect = el.getBoundingClientRect();
+                return rect.left < -1 || rect.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 2;
+            }).map(el => [el.className || el.textContent.trim(), el.scrollWidth, el.clientWidth,
+                el.getBoundingClientRect().left, el.getBoundingClientRect().right]);
+        if (document.documentElement.scrollWidth > innerWidth) overflow.push("page");
+        return overflow;
+    })).toEqual([]);
+});
+
+test("PD AI Assistant bilingual questions, reset and keyboard controls", async ({ page }) => {
+    const chat = page.locator("#pd-chat");
+    const input = chat.locator("input");
+    const log = chat.getByRole("log");
+    await page.locator("#pd-launch").click();
+    await expect(input).toBeFocused();
+    expect(await chat.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+    for (const [question, expected] of [["Skills", "Python"], ["পড়াশোনা", "বিসিএ"], ["Projects", "SkillBridge AI"], ["যোগাযোগ", "github.com"]]) {
+        await chat.getByRole("button", { name: question, exact: true }).click();
+        await expect(log.locator("p").last()).toContainText(expected);
+    }
+    await input.fill("Tell me about the inflation tracker");
+    await input.press("Enter");
+    await expect(log.locator("p").last()).toContainText("Flask");
+    await chat.locator("#pd-clear").click();
+    await expect(log.locator("p")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(chat).toBeHidden();
+    await page.locator("#pd-launch").click();
+    await chat.locator("#pd-close").click();
+    await expect(chat).toBeHidden();
+});

@@ -1,181 +1,988 @@
 
-import { gsap } from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
-import { ScrollTrigger } from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js/+esm";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
+import { SplitText } from "gsap/SplitText";
 
-// =================================
-// 01. LOADING ANIMATION
-// =================================
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
-window.addEventListener("load", () => {
-    const loader = document.querySelector(".loader");
 
-    if (loader) {
-        gsap.to(loader, {
-            opacity: 0,
-            duration: 1,
-            delay: 1.5,
-            onComplete: () => {
-                loader.style.display = "none";
-            }
+// ========================================
+// 01. GLOBAL CONFIGURATION
+// ========================================
+
+const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
+
+const desktopPointer = window.matchMedia(
+    "(hover: hover) and (pointer: fine)"
+).matches;
+
+const hero = document.querySelector(".hero");
+const loader = document.getElementById("loader");
+const heroVisual = document.querySelector(".hero-visual");
+
+
+// ========================================
+// 02. CINEMATIC WEBSITE INITIALIZATION
+// ========================================
+
+let initialized = false;
+let profileReady = false;
+
+function initializePortfolio() {
+
+    if (initialized) return;
+
+    initialized = true;
+
+    loader?.classList.add("hide");
+
+    // Give the portrait and hero text priority over the optional WebGL layer.
+    const network = document.getElementById("neural-background");
+    if (network && window.WebGL2RenderingContext) {
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            observer.disconnect();
+            import("./neural.js").catch(error => console.warn("Neural background unavailable", error));
         });
+        observer.observe(network);
     }
 
-    // Hero text animation
-    gsap.from(".hero h1", {
-        y: 80,
-        opacity: 0,
-        duration: 1.5,
-        delay: 2,
-        ease: "power4.out"
-    });
+    if (reduceMotion) return;
 
-    gsap.from(".hero p", {
-        y: 30,
-        opacity: 0,
-        duration: 1,
-        delay: 2.4
-    });
-
-    gsap.from(".navbar", {
-        y: -60,
-        opacity: 0,
-        duration: 1,
-        delay: 1.8
-    });
-});
-
-// =================================
-// 02. FLOATING AI CARDS
-// =================================
-
-gsap.utils.toArray(".floating-card").forEach((card, index) => {
-    gsap.to(card, {
-        y: -20,
-        duration: 2 + index * 0.4,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut"
-    });
-});
-
-// =================================
-// 03. 3D ORB ANIMATION
-// =================================
-
-gsap.to(".orb", {
-    rotation: 360,
-    duration: 30,
-    repeat: -1,
-    ease: "none"
-});
-
-// =================================
-// 04. MOUSE PARALLAX EFFECT
-// =================================
-
-document.addEventListener("mousemove", (event) => {
-    const x = (event.clientX / window.innerWidth - 0.5) * 40;
-    const y = (event.clientY / window.innerHeight - 0.5) * 40;
-
-    gsap.to(".hero-visual", {
-        x: x,
-        y: y,
-        duration: 1,
-        ease: "power2.out",
-        overwrite: "auto"
-    });
-});
-
-// =================================
-// 05. SCROLL REVEAL ANIMATION
-// =================================
-
-gsap.utils.toArray("section:not(.hero)").forEach((section) => {
-    gsap.from(section, {
-        opacity: 0,
-        y: 70,
-        duration: 1.2,
-        ease: "power3.out",
-        scrollTrigger: {
-            trigger: section,
-            start: "top 85%",
-            once: true
+    const timeline = gsap.timeline({
+        defaults: {
+            duration: 0.9,
+            ease: "power3.out"
         }
     });
-});
 
-// =================================
-// 06. PROJECT & AI AGENT CARDS
-// =================================
-
-document.querySelectorAll(".project-card, .agent-card")
-    .forEach((card) => {
-
-        card.addEventListener("mouseenter", () => {
-            gsap.to(card, {
-                scale: 1.04,
-                duration: 0.3
-            });
-        });
-
-        card.addEventListener("mouseleave", () => {
-            gsap.to(card, {
-                scale: 1,
-                duration: 0.3
-            });
-        });
+    gsap.from(".anime-background", {
+        opacity: 0, duration: 1.8, ease: "sine.out", clearProps: "opacity"
     });
 
-// =================================
-// 07. SMOOTH SCROLLING
-// =================================
+    timeline
+        .from(".navbar", {
+            y: -70,
+            opacity: 0
+        })
 
-document.querySelectorAll('a[href^="#"]').forEach((link) => {
-    link.addEventListener("click", (event) => {
-        const id = link.getAttribute("href");
+        .from(".hero .eyebrow", {
+            y: 25,
+            opacity: 0
+        }, "-=0.5")
 
-        if (id === "#") return;
+        .from(".intro-label", {
+            y: 25,
+            opacity: 0
+        }, "-=0.6")
 
-        const target = document.querySelector(id);
+        .from(SplitText.create(".given-name", { type: "chars", tag: "i" }).chars, {
+            yPercent: 65, rotationX: -85, transformOrigin: "50% 100%",
+            opacity: 0, stagger: .055, duration: .72
+        }, "-=0.5")
+        .from(".surname", { z: -100, y: 18, opacity: 0 }, "-=0.64")
+        .call(decode, [document.querySelector(".surname")], "-=0.52")
 
-        if (target) {
+        .from(".typing-text", {
+            y: 25,
+            opacity: 0
+        }, "-=0.5")
+
+        .from(SplitText.create(".hero-description", { type: "words", tag: "i" }).words, {
+            stagger: .024, duration: .48, clearProps: "transform,opacity",
+            y: 30,
+            opacity: 0
+        }, "-=0.5")
+
+        .from(".hero-buttons", {
+            y: 30,
+            opacity: 0
+        }, "-=0.5")
+
+        .from(".hero-socials", {
+            opacity: 0,
+            y: 15
+        }, "-=0.5")
+
+        .from(".hero-visual", {
+            scale: 0.75,
+            opacity: 0,
+            rotationY: -20,
+            onComplete: () => { profileReady = true; },
+            duration: 1.4
+        }, "-=1.1");
+
+}
+
+if (document.readyState === "complete") {
+
+    initializePortfolio();
+
+} else {
+
+    window.addEventListener(
+        "load",
+        initializePortfolio,
+        { once: true }
+    );
+
+}
+
+setTimeout(initializePortfolio, 3000);
+
+
+// ========================================
+// 03. REAL-TIME TYPING ANIMATION
+// ========================================
+
+const typingElement =
+    document.getElementById("typingText");
+
+const roles = [
+
+    "AI & ML Enthusiast",
+
+    "Python Developer",
+
+    "Deep Learning Explorer",
+
+    "AI Automation Enthusiast",
+
+    "Data Analytics Enthusiast",
+
+    "Future AI Engineer",
+
+    "Building Intelligent Systems"
+
+];
+
+let roleIndex = 0;
+let characterIndex = 0;
+let deleting = false;
+let typingTimer;
+
+function typeAnimation() {
+
+    if (!typingElement) return;
+
+    const currentRole = roles[roleIndex];
+
+    typingElement.textContent =
+        currentRole.substring(0, characterIndex);
+
+    let speed = deleting ? 35 : 75;
+
+    if (!deleting &&
+        characterIndex === currentRole.length) {
+
+        deleting = true;
+        speed = 1800;
+
+    } else if (deleting &&
+               characterIndex === 0) {
+
+        deleting = false;
+
+        roleIndex =
+            (roleIndex + 1) % roles.length;
+
+        speed = 300;
+
+    } else {
+
+        characterIndex += deleting ? -1 : 1;
+
+    }
+
+    typingTimer = setTimeout(typeAnimation, speed);
+
+}
+
+if (!reduceMotion && typingElement) {
+
+    const typingObserver = new IntersectionObserver(([entry]) => {
+        clearTimeout(typingTimer);
+        if (entry.isIntersecting) {
+            typingTimer = setTimeout(typeAnimation, characterIndex ? 100 : 1200);
+        }
+    });
+    typingObserver.observe(hero);
+
+}
+
+
+// ========================================
+// 04. AI TEXT SCRAMBLE ANIMATION
+// ========================================
+
+function decode(element) {
+    if (element.classList.contains("decoding")) return;
+    const original = element.textContent.trim();
+    element.setAttribute("aria-label", original);
+    element.classList.add("decoding");
+    const glyphs = "01ABCDEF";
+    let step = 0;
+    const timer = setInterval(() => {
+        const cursor = Math.floor(step++ * original.length / 10);
+        if (cursor >= original.length) {
+            clearInterval(timer);
+            element.textContent = original;
+            element.classList.remove("decoding");
+            return;
+        }
+        element.textContent = [...original].map((c, i) =>
+            i >= cursor && i < cursor + 2 && /[a-z]/i.test(c)
+                ? glyphs[Math.floor(Math.random() * glyphs.length)] : c
+        ).join("");
+    }, 48);
+}
+
+if (!reduceMotion && desktopPointer) {
+    const surname = document.querySelector(".surname");
+    surname.addEventListener("mouseenter", () => decode(surname));
+    const title = document.querySelector(".hero-title");
+    const tilt = gsap.quickTo(title, "rotationX", { duration: .5 });
+    const turn = gsap.quickTo(title, "rotationY", { duration: .5 });
+    hero.addEventListener("pointermove", event => {
+        if (event.pointerType === "touch") return;
+        const rect = hero.getBoundingClientRect();
+        tilt((.5 - (event.clientY - rect.top) / rect.height) * 10);
+        turn(((event.clientX - rect.left) / rect.width - .5) * 14);
+    });
+    hero.addEventListener("pointerleave", () => { tilt(0); turn(0); });
+    document.querySelectorAll(".primary-btn, .secondary-btn, .hire-btn").forEach(button => {
+        const x = gsap.quickTo(button, "x", { duration: .35 });
+        const y = gsap.quickTo(button, "y", { duration: .35 });
+        button.addEventListener("pointermove", event => {
+            const rect = button.getBoundingClientRect();
+            x((event.clientX - rect.left - rect.width / 2) * .09);
+            y((event.clientY - rect.top - rect.height / 2) * .18);
+        });
+        button.addEventListener("pointerleave", () => { x(0); y(0); });
+    });
+}
+
+// ========================================
+// 05. CINEMATIC ANIME BACKGROUND PARALLAX
+// ========================================
+
+if (hero && desktopPointer && !reduceMotion) {
+
+    let targetX = 0;
+    let targetY = 0;
+
+    let currentX = 0;
+    let currentY = 0;
+
+    let frameId = null;
+
+    function animateBackground() {
+
+        currentX += (targetX - currentX) * 0.07;
+
+        currentY += (targetY - currentY) * 0.07;
+
+        hero.style.setProperty(
+            "--mouse-x",
+            `${currentX}px`
+        );
+
+        hero.style.setProperty(
+            "--mouse-y",
+            `${currentY}px`
+        );
+
+        if (
+            Math.abs(targetX - currentX) > 0.05 ||
+            Math.abs(targetY - currentY) > 0.05
+        ) {
+
+            frameId =
+                requestAnimationFrame(animateBackground);
+
+        } else {
+
+            frameId = null;
+
+        }
+
+    }
+
+    function startBackgroundMotion() {
+
+        if (frameId === null) {
+
+            frameId =
+                requestAnimationFrame(animateBackground);
+
+        }
+
+    }
+
+    hero.addEventListener("pointermove", event => {
+
+        if (event.pointerType === "touch") return;
+
+        const rect = hero.getBoundingClientRect();
+
+        targetX =
+            ((event.clientX - rect.left) /
+            rect.width - 0.5) * 45;
+
+        targetY =
+            ((event.clientY - rect.top) /
+            rect.height - 0.5) * 45;
+
+        startBackgroundMotion();
+
+    });
+
+    hero.addEventListener("pointerleave", () => {
+
+        targetX = 0;
+        targetY = 0;
+
+        startBackgroundMotion();
+
+    });
+
+}
+
+
+// ========================================
+// 06. REAL-TIME 3D PROFILE TRACKING
+// ========================================
+
+if (
+    hero &&
+    heroVisual &&
+    desktopPointer &&
+    !reduceMotion
+) {
+
+    const rotateX = gsap.quickTo(
+        heroVisual,
+        "rotationX",
+        {
+            duration: 0.8,
+            ease: "power3.out"
+        }
+    );
+
+    const rotateY = gsap.quickTo(
+        heroVisual,
+        "rotationY",
+        {
+            duration: 0.8,
+            ease: "power3.out"
+        }
+    );
+
+    const moveX = gsap.quickTo(
+        heroVisual,
+        "x",
+        {
+            duration: 0.8,
+            ease: "power3.out"
+        }
+    );
+
+    const moveY = gsap.quickTo(
+        heroVisual,
+        "y",
+        {
+            duration: 0.8,
+            ease: "power3.out"
+        }
+    );
+
+    hero.addEventListener("pointermove", event => {
+
+        if (event.pointerType === "touch") return;
+
+        const rect = hero.getBoundingClientRect();
+
+        const x =
+            (event.clientX - rect.left) /
+            rect.width - 0.5;
+
+        const y =
+            (event.clientY - rect.top) /
+            rect.height - 0.5;
+
+        if (!profileReady) return;
+        rotateY(x * 16);
+        rotateX(y * -16);
+
+        moveX(x * 15);
+        moveY(y * 15);
+
+    });
+
+    hero.addEventListener("pointerleave", () => {
+
+        if (!profileReady) return;
+        rotateX(0);
+        rotateY(0);
+
+        moveX(0);
+        moveY(0);
+
+    });
+
+}
+
+
+// ========================================
+// 07. HOLOGRAPHIC FLOATING CARDS
+// ========================================
+
+if (!reduceMotion) {
+
+    gsap.utils.toArray(".floating-card")
+
+        .forEach((card, index) => {
+
+            gsap.to(card, {
+
+                y: -15,
+
+                duration: 2.5 + index * 0.4,
+
+                repeat: -1,
+
+                yoyo: true,
+
+                ease: "sine.inOut",
+
+                delay: index * 0.3
+
+            });
+
+        });
+
+}
+
+
+// ========================================
+// 08. FUTURISTIC SCROLL REVEAL
+// ========================================
+
+if (!reduceMotion) {
+
+    const reveal = gsap.utils.toArray(".section :is(h2,h3,p), .agent-status, .contact-buttons, footer > *");
+    gsap.set(reveal, { opacity: 0 });
+    ScrollTrigger.batch(reveal, {
+        start: "top 96%",
+        once: true,
+        interval: .07,
+        onEnter: elements => elements.forEach((element, index) => {
+            gsap.set(element, { clearProps: "opacity" });
+            const delay = Math.min(index, 6) * .075;
+            if (element.matches(".agent-status")) {
+                gsap.delayedCall(delay, decode, [element]);
+                return;
+            }
+            const heading = element.matches("h2,h3");
+            const split = heading || element.matches("p")
+                ? SplitText.create(element, { type: "words", tag: "i" })
+                : null;
+            gsap.fromTo(split ? split.words : element,
+                { opacity: 0, y: heading ? 24 : 12, skewX: heading ? -9 : 0 },
+                {
+                    opacity: 1, y: 0, skewX: 0, delay,
+                    duration: .55, ease: "power3.out",
+                    stagger: split ? Math.min(.055, .55 / split.words.length) : 0,
+                    clearProps: "transform,opacity",
+                    onComplete: () => split?.revert()
+                }
+            );
+        })
+    });
+}
+
+// ========================================
+// 09. REAL-TIME RED CURSOR GLOW
+// ========================================
+
+if (desktopPointer && !reduceMotion) {
+
+    const cursorGlow =
+        document.createElement("div");
+
+    cursorGlow.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    Object.assign(cursorGlow.style, {
+
+        position: "fixed",
+
+        top: "0",
+
+        left: "0",
+
+        width: "350px",
+
+        height: "350px",
+
+        borderRadius: "50%",
+
+        background:
+            "radial-gradient(circle, " +
+            "rgba(255,23,68,0.13), " +
+            "transparent 70%)",
+
+        pointerEvents: "none",
+
+        zIndex: "2",
+
+        opacity: "0"
+
+    });
+
+    document.body.appendChild(cursorGlow);
+
+    gsap.set(cursorGlow, {
+
+        xPercent: -50,
+
+        yPercent: -50
+
+    });
+
+    const glowX = gsap.quickTo(
+        cursorGlow,
+        "x",
+        { duration: 0.5 }
+    );
+
+    const glowY = gsap.quickTo(
+        cursorGlow,
+        "y",
+        { duration: 0.5 }
+    );
+
+    window.addEventListener("pointermove", event => {
+
+        if (event.pointerType === "touch") return;
+
+        cursorGlow.style.opacity = "1";
+
+        glowX(event.clientX);
+
+        glowY(event.clientY);
+
+    });
+
+    document.documentElement.addEventListener(
+        "pointerleave",
+        () => {
+
+            cursorGlow.style.opacity = "0";
+
+        }
+    );
+
+}
+
+
+// ========================================
+// 10. INTERACTIVE AI CARD LIGHTING
+// ========================================
+
+const interactiveCards =
+    document.querySelectorAll(
+
+        ".skill-card, " +
+
+        ".agent-card, " +
+
+        ".project-card, " +
+
+        ".education-card, " +
+
+        ".experience-card"
+
+    );
+
+if (desktopPointer && !reduceMotion) {
+
+    interactiveCards.forEach(card => {
+
+        const originalBackground =
+            card.style.background;
+
+        card.addEventListener(
+            "pointermove",
+            event => {
+
+                const rect =
+                    card.getBoundingClientRect();
+
+                const x =
+                    event.clientX - rect.left;
+
+                const y =
+                    event.clientY - rect.top;
+
+                card.style.background =
+
+                    `radial-gradient(
+                        circle at ${x}px ${y}px,
+                        rgba(255,23,68,0.16),
+                        rgba(13,13,16,0.95) 65%
+                    )`;
+
+            }
+        );
+
+        card.addEventListener(
+            "pointerleave",
+            () => {
+
+                card.style.background =
+                    originalBackground;
+
+            }
+        );
+
+    });
+
+}
+
+
+// ========================================
+// 11. MOBILE NAVIGATION
+// ========================================
+
+const menuBtn =
+    document.getElementById("menuBtn");
+
+const navLinks =
+    document.getElementById("navLinks");
+
+function closeMenu() {
+
+    navLinks?.classList.remove("open");
+
+    menuBtn?.setAttribute(
+        "aria-expanded",
+        "false"
+    );
+
+    if (menuBtn) {
+
+        menuBtn.textContent = "☰";
+
+    }
+
+}
+
+menuBtn?.addEventListener("click", () => {
+
+    if (!navLinks) return;
+
+    const isOpen =
+        navLinks.classList.toggle("open");
+
+    menuBtn.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+    );
+
+    menuBtn.textContent =
+        isOpen ? "✕" : "☰";
+
+});
+
+navLinks?.querySelectorAll("a")
+
+    .forEach(link => {
+
+        link.addEventListener(
+            "click",
+            closeMenu
+        );
+
+    });
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+        closeMenu();
+
+    }
+
+});
+
+document.addEventListener("click", event => {
+
+    if (!event.target.closest(".navbar")) {
+
+        closeMenu();
+
+    }
+
+});
+
+window.addEventListener("resize", () => {
+
+    if (window.innerWidth > 850) {
+
+        closeMenu();
+
+    }
+
+});
+
+
+// ========================================
+// 12. SMOOTH NAVIGATION
+// ========================================
+
+document.querySelectorAll('a[href^="#"]')
+
+    .forEach(anchor => {
+
+        anchor.addEventListener("click", event => {
+
+            const targetId =
+                anchor.getAttribute("href");
+
+            if (!targetId || targetId === "#") return;
+
+            const target =
+                document.getElementById(
+                    targetId.slice(1)
+                );
+
+            if (!target) return;
+
             event.preventDefault();
 
             target.scrollIntoView({
-                behavior: "smooth"
+
+                behavior:
+                    reduceMotion ? "instant" : "smooth",
+
+                block: "start"
+
             });
+
+            closeMenu();
+
+        });
+
+    });
+
+
+// ========================================
+// 13. ACTIVE NAVIGATION HIGHLIGHT
+// ========================================
+
+const sections =
+    document.querySelectorAll("section[id]");
+
+const navigationItems =
+    document.querySelectorAll(".nav-links a");
+
+function updateActiveNavigation() {
+
+    let currentSection = "home";
+
+    sections.forEach(section => {
+
+        if (window.scrollY >= section.offsetTop - 160) {
+
+            currentSection = section.id;
+
         }
+
     });
-});
 
-// =================================
-// 08. NEON CURSOR GLOW
-// =================================
+    navigationItems.forEach(link => {
 
-const glow = document.createElement("div");
+        const active =
 
-Object.assign(glow.style, {
+            link.getAttribute("href") ===
+            `#${currentSection}`;
+
+        link.classList.toggle("active", active);
+
+        if (active) {
+
+            link.setAttribute(
+                "aria-current",
+                "location"
+            );
+
+        } else {
+
+            link.removeAttribute("aria-current");
+
+        }
+
+    });
+
+}
+
+
+// ========================================
+// 14. CINEMATIC SCROLL PROGRESS BAR
+// ========================================
+
+const progressBar =
+    document.createElement("div");
+
+progressBar.setAttribute(
+    "aria-hidden",
+    "true"
+);
+
+Object.assign(progressBar.style, {
+
     position: "fixed",
-    width: "250px",
-    height: "250px",
-    borderRadius: "50%",
-    background: "radial-gradient(circle, rgba(162,185,61,0.15), transparent 70%)",
+
+    top: "0",
+
+    left: "0",
+
+    width: "100%",
+
+    height: "3px",
+
+    background:
+        "linear-gradient(90deg,#B9002B,#FF1744,#FF5252)",
+
+    boxShadow: "0 0 15px #FF1744",
+
+    zIndex: "10000",
+
     pointerEvents: "none",
-    zIndex: "999",
-    transform: "translate(-50%, -50%)"
+
+    transform: "scaleX(0)",
+
+    transformOrigin: "left"
+
 });
 
-document.body.appendChild(glow);
+document.body.appendChild(progressBar);
 
-document.addEventListener("mousemove", (event) => {
-    gsap.to(glow, {
-        left: event.clientX,
-        top: event.clientY,
-        duration: 0.6,
-        overwrite: "auto"
+function updateScrollProgress() {
+
+    const scrollHeight =
+
+        document.documentElement.scrollHeight -
+
+        window.innerHeight;
+
+    const progress = scrollHeight > 0
+
+        ? Math.min(
+            1,
+            Math.max(0, window.scrollY / scrollHeight)
+        )
+
+        : 0;
+
+    progressBar.style.transform =
+        `scaleX(${progress})`;
+
+    updateActiveNavigation();
+
+}
+
+let scrollScheduled = false;
+
+window.addEventListener("scroll", () => {
+
+    if (scrollScheduled) return;
+
+    scrollScheduled = true;
+
+    requestAnimationFrame(() => {
+
+        updateScrollProgress();
+
+        scrollScheduled = false;
+
     });
-});
 
-console.log("Prakash Agentic AI Portfolio Initialized");
+}, { passive: true });
+
+updateScrollProgress();
+
+
+// ========================================
+// 15. IMAGE LOADING CHECK
+// ========================================
+
+document.querySelectorAll("img")
+
+    .forEach(image => {
+
+        function reportImageError() {
+
+            console.warn(
+                "Image could not load:",
+                image.getAttribute("src")
+            );
+
+        }
+
+        image.addEventListener(
+            "error",
+            reportImageError
+        );
+
+        if (image.complete && !image.naturalWidth) {
+
+            reportImageError();
+
+        }
+
+    });
+
+
+// ========================================
+// 16. PERFORMANCE OPTIMIZATION
+// ========================================
+
+function refreshLayout() {
+
+    ScrollTrigger.refresh();
+
+    updateScrollProgress();
+
+}
+
+window.addEventListener(
+    "load",
+    refreshLayout,
+    { once: true }
+);
+
+document.fonts?.ready.then(refreshLayout);
+
+document.addEventListener(
+    "visibilitychange",
+    () => {
+
+        if (document.hidden) {
+
+            gsap.globalTimeline.pause();
+
+        } else {
+
+            gsap.globalTimeline.resume();
+
+        }
+
+    }
+);

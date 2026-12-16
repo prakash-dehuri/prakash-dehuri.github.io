@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="10" fill="#09090b"/>
+  <text x="3" y="33" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#fff">PD</text>
+  <circle cx="41" cy="30" r="3" fill="#ff1744"/>
+</svg>

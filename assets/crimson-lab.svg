@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#09090B"/>
+      <stop offset=".35" stop-color="#21080D"/>
+      <stop offset=".69" stop-color="#b81736"/>
+      <stop offset="1" stop-color="#09090B"/>
+    </linearGradient>
+    <radialGradient id="corona">
+      <stop stop-color="#ff5252" stop-opacity=".85"/>
+      <stop offset=".43" stop-color="#ff1744" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#ff1744" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ff7262"/>
+      <stop offset="1" stop-color="#ff1744" stop-opacity=".15"/>
+    </linearGradient>
+    <pattern id="windows" width="32" height="43" patternUnits="userSpaceOnUse">
+      <path stroke="#ff5252" stroke-width="2" d="M2 6h5m4 0h3m4 0h7M4 19h2m3 0h2m10 9h7M8 37h11"/>
+    </pattern>
+    <pattern id="glass" width="68" height="68" patternUnits="userSpaceOnUse">
+      <path d="M0 68V0h68M31 34h6m-3-3v6" stroke="#ff5252" stroke-opacity=".26"/>
+    </pattern>
+    <g id="tower">
+      <path fill="#120b14" d="M0 300V39L12 23h10V8h31v17h14v78h12v197Z"/>
+      <path stroke="#ff1744" d="M30 8v-51m8 51v-22M0 40l12-17M65 51v39"/>
+      <path fill="url(#windows)" opacity=".52" d="M5 49h43v240H5zm49 71h16v112H54z"/>
+      <path stroke="#ff5252" stroke-width="3" d="M29-43h3M5 43h22m25 7v32"/>
+      <path fill="#09090b" d="M0 155h67v12H0zm0 22h68v5H0z"/>
+    </g>
+    <g id="block">
+      <use xlink:href="#tower" transform="translate(0 108) scale(.94 .64)"/>
+      <use xlink:href="#tower" x="70"/>
+      <use xlink:href="#tower" transform="translate(149 66) scale(.62 .78)"/>
+      <use xlink:href="#tower" transform="translate(192 134) scale(.86 .56)"/>
+    </g>
+    <g id="bulkhead">
+      <path fill="#09090b" stroke="#541020" stroke-width="3" d="M0 0h464l-88 98H246L117 304v247l128 147 180 202H0Z"/>
+      <path fill="#21080d" d="M0 147h116L55 261v307l135 152H0Z"/>
+      <path stroke="#ff1744" stroke-width="12" opacity=".35" d="M350 89H236L102 300v104m0 119v35l103 121"/>
+      <path stroke="#ff5252" stroke-width="3" d="M350 89H236L102 300v104m0 119v35l103 121"/>
+      <path stroke="#ff1744" d="M430 22H177L38 265v334l213 229M125 336v120m0 7v13"/>
+      <path stroke="#ff5252" stroke-width="4" stroke-dasharray="3 7" d="M78 322v160M270 67h82"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+  <!-- Layered sunset behind the observation glass -->
+  <circle cx="1048" cy="322" r="376" fill="url(#corona)"/>
+  <circle cx="1048" cy="322" r="133" fill="url(#sun)"/>
+  <g fill="#21080d" opacity=".63">
+    <path d="M688 307l288-7 53 4 195-1-163 7zM792 361l155-11 180 8 245-2-237 12z"/>
+    <path d="M882 249l200-3 34-9 302 6-211 9zM588 411l316-10 241 3-111 12z"/>
+  </g>
+  <g opacity=".48" transform="translate(500 272) scale(.86 1.36)">
+    <use xlink:href="#block"/><use xlink:href="#block" x="260"/>
+    <use xlink:href="#block" x="520"/><use xlink:href="#block" x="780"/>
+  </g>
+  <use xlink:href="#block" x="536" y="370"/>
+  <use xlink:href="#block" x="796" y="370"/>
+  <use xlink:href="#block" x="1056" y="370"/>
+  <use xlink:href="#block" transform="translate(1315 236) scale(1 1.45)"/>
+  <path fill="url(#glass)" d="M0 0h1600v665H0z"/>
+  <!-- Projection floor and the recessed viewing bay -->
+  <path fill="#09090b" d="M0 660h1600v240H0z"/>
+  <g stroke="#ff1744" stroke-opacity=".45">
+    <path d="M0 674h1600M0 695h1600M0 726h1600M0 772h1600M0 841h1600"/>
+    <path d="M1010 660L0 900m1050-240L396 900m685-240L723 900m385-240L984 900m154-240 121 240m-90-240 372 240m-319-240 378 135"/>
+    <path d="M0 653h1600" stroke-width="4"/>
+    <ellipse cx="1168" cy="690" rx="275" ry="32" stroke-width="3" stroke-dasharray="81 10 4 8"/>
+    <ellipse cx="1168" cy="690" rx="222" ry="24"/>
+  </g>
+  <use xlink:href="#bulkhead"/>
+  <use xlink:href="#bulkhead" transform="translate(1600 0) scale(-1 1)"/>
+  <path fill="#09090b" d="M0 0h1600v66h-264l-84 52h-232l-64-38H487l-67 34H0Z"/>
+  <path stroke="#ff1744" stroke-width="3" d="M649 91h296l63 38h126m12 0h44m14 0h8"/>
+  <path stroke="#ff5252" stroke-width="5" stroke-dasharray="4 10" d="M1034 108h168"/>
+</svg>
