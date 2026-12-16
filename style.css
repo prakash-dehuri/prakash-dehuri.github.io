@@ -1372,6 +1372,234 @@ main i, footer i { font-style: normal; }
 
 /* 23. AI AGENT SECTION */
 
+.energy-core {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    overflow: clip;
+    margin-top: 36px;
+    height: clamp(420px, 38vw, 560px);
+    border: 1px solid #ff17444d;
+    border-radius: 18px;
+    background:
+        radial-gradient(ellipse 45% 75% at 50% 52%, #65051e 0%, #280513 52%, transparent),
+        linear-gradient(110deg, #160b12, #09090b 35% 65%, #160b12);
+}
+
+.energy-core::before, .energy-core::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.energy-core::before {
+    background:
+        linear-gradient(#ff52521f 1px, transparent 1px) center / 42px 42px,
+        linear-gradient(90deg, #ff52521f 1px, transparent 1px) center / 42px 42px;
+    mask-image: radial-gradient(ellipse at center, black, transparent 78%);
+}
+
+.energy-core::after {
+    inset: 14% 2%;
+    background: repeating-linear-gradient(#ff5252aa 0 1px, transparent 1px 9px);
+    mask: linear-gradient(black,black) left / 5px 100% no-repeat,
+          linear-gradient(black,black) right / 5px 100% no-repeat;
+}
+
+#core-title, .core-toggle, #core-hint {
+    position: absolute;
+    z-index: 1;
+}
+
+#core-title {
+    left: 5%;
+    top: 7%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 700 clamp(15px, 2cqw, 21px)/1.2 'Syne', sans-serif;
+}
+
+#core-title svg, .core-signal svg {
+    color: var(--red-light);
+    filter: drop-shadow(0 0 6px #ff1744ab);
+}
+
+.core-toggle {
+    right: 4%;
+    top: calc(7% - 10px);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #170c14;
+    border: 1px solid #ff526267;
+    color: var(--white);
+    cursor: pointer;
+}
+
+.core-toggle:hover { background: #541124; }
+
+.core-toggle::before {
+    content: "";
+    display: block;
+    margin: auto;
+    width: 0;
+    height: 0;
+    border: 7px solid transparent;
+    border-left: 11px solid currentColor;
+    border-right: 0;
+    translate: 1px;
+}
+
+.energy-core.is-playing .core-toggle::before {
+    width: 11px;
+    height: 13px;
+    border-block: 0;
+    border-inline: 3px solid currentColor;
+    translate: 0;
+}
+
+.core-field {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.core-field[tabindex] { cursor: grab; touch-action: pan-y pinch-zoom; }
+.core-field[tabindex]:active { cursor: grabbing; }
+.energy-core:has(.core-field:focus-visible) {
+    outline: 2px solid var(--red-light);
+    outline-offset: 4px;
+}
+.energy-core:has(.core-field:focus-visible) .core-field { outline: none; }
+
+.core-view, .core-projector {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    pointer-events: none;
+}
+
+.core-view { width: min(100%, 840px); }
+.core-view canvas { display: block; width: 100%; height: 100%; }
+
+/* A static illustration also covers devices without WebGL. */
+.core-view:empty::before, .core-view:empty::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    aspect-ratio: 1;
+    width: min(42%, 208px);
+    border-radius: 50%;
+    box-shadow: 0 0 35px #ff1744, inset 0 0 12px #ff5252;
+    border: 2px solid #ff798a;
+}
+
+.core-view:empty::before {
+    background: radial-gradient(#fff 1%, #ff5252 8%, #bc1037 25%, #21080d 60%, #ff1744);
+}
+
+.core-view:empty::after { transform: rotate(-25deg) scale(1.65, .54); }
+
+.core-projector {
+    width: min(50%, 338px);
+    height: 9%;
+    top: 65%;
+    border: 1px solid #ff5262b8;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #ffdfcd, #ff1744 6%, #ff174422 37%, transparent 66%);
+    box-shadow: 0 0 24px #ff174425, inset 0 0 14px #ff174471;
+}
+
+.core-projector::before, .core-projector::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+
+.core-projector::before {
+    inset: -32% -14%;
+    border-radius: 50%;
+    border: 1px dashed #ff174490;
+}
+
+.core-projector::after {
+    inset: -280% 21% 49%;
+    clip-path: polygon(0 0, 100% 0, 57% 100%, 43% 100%);
+    background: linear-gradient(transparent, #ff174438 76%, #ff9877bd);
+}
+
+.core-signal {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffe7e6;
+    text-transform: uppercase;
+    letter-spacing: .17em;
+    font-size: clamp(10px, 1cqw, 12px);
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.core-mesh { left: 10%; top: 40%; }
+.core-agents { right: 10%; bottom: 39%; }
+.core-signal::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    height: 1px;
+    width: clamp(26px, 8cqw, 144px);
+    background: linear-gradient(90deg, #ff17444d, var(--red-light));
+    box-shadow: 0 0 8px #ff1744;
+}
+.core-mesh::after { left: calc(100% + 15px); }
+.core-agents::after { right: calc(100% + 15px); transform: rotate(180deg); }
+.core-bars {
+    width: 26px;
+    height: 14px;
+    transform: skew(-18deg);
+    background: repeating-linear-gradient(90deg, var(--red-light) 0 5px, transparent 5px 7px);
+    filter: drop-shadow(0 0 5px #ff174480);
+}
+
+#core-hint {
+    inset-inline: 0;
+    bottom: 4%;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: #e0c2ca;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .energy-core.is-playing .core-signal { animation: signalFloat 4s ease-in-out infinite alternate; }
+    .energy-core.is-playing .core-agents { animation-delay: -3s; }
+    .energy-core.is-playing .core-projector { animation: projectorPulse 2.5s ease-in-out infinite alternate; }
+}
+@keyframes signalFloat { to { translate: 0 -8px; } }
+@keyframes projectorPulse { to { opacity: .6; scale: .95; } }
+
+@container (max-width: 840px) {
+    .core-signal { font-size: 10px; gap: 7px; letter-spacing: .1em; }
+    .core-mesh { left: 6%; }
+    .core-agents { right: 6%; }
+    .core-signal::after { display: none; }
+}
+
+@container (max-width: 670px) {
+    .core-field { inset: 10% 0 14%; }
+    .core-signal { top: auto; bottom: 13%; font-size: 9px; }
+    .core-signal svg { width: 21px; }
+    .core-bars { scale: .8; }
+    .core-agents { height: 24px; }
+    .core-projector { top: 69%; }
+    .core-toggle { right: 5%; }
+}
+
 .agent-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

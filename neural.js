@@ -1,5 +1,6 @@
 
 import * as THREE from "three";
+import { createEnergyCore } from "./energy-core.js";
 
 // =====================================
 // RED CYBERPUNK NEURAL NETWORK
@@ -11,9 +12,9 @@ function initNeuralNetwork() {
 
     if (!container) return;
 
-    const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const coreView = document.querySelector(".core-view");
+    const panel = coreView.closest(".energy-core");
 
     // SCENE
     const scene = new THREE.Scene();
@@ -39,13 +40,7 @@ function initNeuralNetwork() {
         return;
     }
 
-    renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.5)
-    );
-
     renderer.setClearColor(0x000000, 0);
-
-    container.appendChild(renderer.domElement);
 
     // =====================================
     // NEURAL PARTICLES
@@ -211,69 +206,106 @@ function initNeuralNetwork() {
     let mouseX = 0;
     let mouseY = 0;
 
-    if (!reduceMotion && matchMedia("(any-pointer: fine)").matches) {
-        window.addEventListener("pointermove", event => {
-            if (event.pointerType === "touch") return;
+    if (matchMedia("(any-pointer: fine)").matches) {
+        container.closest(".hero").addEventListener("pointermove", event => {
+            if (motion.matches || event.pointerType === "touch") return;
             mouseX = (event.clientX / window.innerWidth - 0.5) * 2;
             mouseY = (event.clientY / window.innerHeight - 0.5) * 2;
         }, { passive: true });
     }
 
-    // =====================================
-    // RESPONSIVE CANVAS
-    // =====================================
-
-    function resize() {
-
-        const width = container.clientWidth;
-        const height = container.clientHeight;
-
-        if (!width || !height) return;
-
-        camera.aspect = width / height;
-
-        camera.updateProjectionMatrix();
-
-        renderer.setSize(width, height);
-
-        if (reduceMotion) {
-            renderer.render(scene, camera);
-        }
-
-    }
-
-    window.addEventListener("resize", resize);
-
+    // The hero and agent section share one canvas and one animation loop.
     camera.lookAt(0, 0, 0);
-    resize();
-    if (reduceMotion) return;
-
-    const startTime = performance.now();
     const columns = waveGeometry.parameters.widthSegments + 1;
     const heights = new Float32Array(columns);
     waveVertices.setUsage(THREE.DynamicDrawUsage);
-    let visible = false;
-    let frame = null;
 
-    function syncRendering() {
-        if (!visible || document.hidden) {
-            cancelAnimationFrame(frame);
-            frame = null;
-        } else if (frame === null) {
-            frame = requestAnimationFrame(animate);
+    let active = null;
+    let core;
+    let heroTime = 0;
+    let frame = null;
+    let lastFrame = 0;
+
+    function render(delta) {
+        if (active === coreView) {
+            core.draw(renderer, delta);
+        } else {
+            heroTime += delta;
+            drawHero(heroTime);
         }
     }
-    document.addEventListener("visibilitychange", syncRendering);
-    const observer = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        syncRendering();
-    });
-    observer.observe(container);
 
     function animate(now) {
         frame = requestAnimationFrame(animate);
-        const time = (now - startTime) / 1000;
+        const elapsed = now - lastFrame;
+        if (mobile && active === coreView && elapsed < 1000 / 30 - 1) return;
+        lastFrame = now;
+        render(Math.min(elapsed / 1000, .05));
+    }
 
+    function syncRendering() {
+        cancelAnimationFrame(frame);
+        frame = null;
+        const visible = active && !document.hidden;
+        const playing = visible && (active === coreView ? !core.paused : !motion.matches);
+        panel.classList.toggle("is-playing", !!playing && active === coreView);
+        if (!visible) return;
+        render(0);
+        if (playing) {
+            lastFrame = performance.now();
+            frame = requestAnimationFrame(animate);
+        }
+    }
+
+    function resize() {
+        if (!active) return;
+        const width = active.clientWidth;
+        const height = active.clientHeight;
+        if (!width || !height) return;
+        const ratio = Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.5);
+        renderer.setDrawingBufferSize(width, height, ratio);
+        if (active === coreView) {
+            core.resize(width / height);
+        } else {
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+        }
+        syncRendering();
+    }
+
+    const sizes = new ResizeObserver(entries => {
+        if (entries.some(entry => entry.target === active)) resize();
+    });
+    const visibleViews = new Set();
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (entry.isIntersecting) visibleViews.add(entry.target);
+            else visibleViews.delete(entry.target);
+        }
+        const next = visibleViews.has(coreView) ? coreView : visibleViews.has(container) ? container : null;
+        if (next === active) return;
+        active = next;
+        if (!active) {
+            syncRendering();
+            return;
+        }
+        if (active === coreView && !core) {
+            core = createEnergyCore(panel, particleMaterial.map, mobile, motion.matches, syncRendering);
+        }
+        if (renderer.domElement.parentNode !== active) active.appendChild(renderer.domElement);
+        resize();
+    });
+    for (const view of [container, coreView]) {
+        observer.observe(view);
+        sizes.observe(view);
+    }
+    document.addEventListener("visibilitychange", syncRendering);
+    motion.addEventListener("change", () => {
+        if (core) core.paused = motion.matches;
+        syncRendering();
+    });
+
+    function drawHero(time) {
         neuralGroup.rotation.y = time * 0.045;
         particleMaterial.opacity = 0.87 + 0.12 * Math.sin(time * 1.5);
 

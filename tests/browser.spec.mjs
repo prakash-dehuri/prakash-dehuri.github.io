@@ -169,6 +169,66 @@ test("About avatar reveal, scanner, rings and parallax", async ({ page }, info) 
     if (!reduced) await expect(scanner).toHaveCSS("animation-play-state", "paused");
 });
 
+test("Energy Core shares WebGL, rotates on input and pauses out of view", async ({ page }, info) => {
+    const reduced = info.project.name === "reduced";
+    const panel = page.getByRole("figure", { name: "AI Energy Core" });
+    const field = panel.locator(".core-field");
+    const toggle = panel.locator(".core-toggle");
+    const canvas = panel.locator("canvas");
+    const hero = page.locator("#neural-background canvas");
+    await expect(hero).toBeVisible();
+    const original = await hero.elementHandle();
+    await panel.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(canvas).toBeVisible();
+    expect(await canvas.evaluate((el, first) => el === first, original)).toBe(true);
+    await expect(field).toHaveCSS("opacity", "1");
+    await expect(panel.locator(".core-mesh")).toHaveCSS("opacity", "1");
+    await expect(panel).toBeInViewport({ ratio: .99 });
+    // Compare the sphere itself, independently of focus outlines and controls.
+    const bounds = await field.boundingBox();
+    const sphere = () => page.screenshot({
+        clip: {
+            x: Math.round(bounds.x + bounds.width / 2 - 50),
+            y: Math.round(bounds.y + bounds.height / 2 - 50),
+            width: 100,
+            height: 100
+        }
+    });
+    await expect(toggle).toHaveAccessibleName(reduced ? "Play energy core" : "Pause energy core");
+    if (reduced) {
+        await expect(panel).not.toHaveClass(/is-playing/);
+        expect(await panel.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    } else {
+        await expect(panel).toHaveClass(/is-playing/);
+        const firstFrame = await sphere();
+        await expect.poll(async () => (await sphere()).equals(firstFrame)).toBe(false);
+        await toggle.click();
+    }
+    await expect(panel).not.toHaveClass(/is-playing/);
+    await info.attach("AI Energy Core", { body: await panel.screenshot(), contentType: "image/png" });
+    await field.focus();
+    const still = await sphere();
+    expect((await sphere()).equals(still)).toBe(true);
+    await field.press("ArrowRight");
+    await expect(panel).toHaveCSS("outline-style", "solid");
+    expect((await sphere()).equals(still)).toBe(false);
+    await field.press("Home");
+    expect((await sphere()).equals(still)).toBe(true);
+    await page.mouse.move(bounds.x + bounds.width * .45, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width * .62, bounds.y + bounds.height / 2);
+    await page.mouse.up();
+    expect((await sphere()).equals(still)).toBe(false);
+    await toggle.click();
+    await expect(panel).toHaveClass(/is-playing/);
+    await page.locator("#projects").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+    await expect(panel).not.toHaveClass(/is-playing/);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(hero).toBeVisible();
+    expect(await hero.evaluate((el, first) => el === first, original)).toBe(true);
+    await original.dispose();
+});
+
 test("responsive layout, navigation and buttons", async ({ page }) => {
     const menu = page.locator("#menuBtn");
     for (const link of await page.locator("#navLinks a").all()) {
@@ -188,7 +248,7 @@ test("responsive layout, navigation and buttons", async ({ page }) => {
     await expect(page.locator(".contact-buttons a").last()).toHaveAttribute("href", /^https:\/\/github.com\//);
     expect(await page.locator("#home").evaluate(el => el.scrollLeft)).toBe(0);
     expect(await page.evaluate(() => {
-        const overflow = [...document.querySelectorAll(".hero-title, .profile-photo, .section h2, .avatar-caption, article, .contact-buttons, #pd-launch")]
+        const overflow = [...document.querySelectorAll(".hero-title, .profile-photo, .section h2, .avatar-caption, .energy-core, .core-field, article, .contact-buttons, #pd-launch")]
             .filter(el => {
                 const rect = el.getBoundingClientRect();
                 return rect.left < -1 || rect.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 2;

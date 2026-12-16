@@ -40,14 +40,15 @@ function initializePortfolio() {
     loader?.classList.add("hide");
 
     // Give the portrait and hero text priority over the optional WebGL layer.
-    const network = document.getElementById("neural-background");
-    if (network && window.WebGL2RenderingContext) {
-        const observer = new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) return;
+    if (window.WebGL2RenderingContext) {
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.isIntersecting)) return;
             observer.disconnect();
             import("./neural.js").catch(error => console.warn("Neural background unavailable", error));
         });
-        observer.observe(network);
+        // A deep link to #agents may never pass through the hero.
+        document.querySelectorAll("#neural-background, .core-view")
+            .forEach(view => observer.observe(view));
     }
 
     if (reduceMotion) return;
@@ -507,6 +508,20 @@ if (!reduceMotion) {
 // Avatar effects share the existing GSAP ticker. CSS handles the idle loops.
 const avatar = document.querySelector(".avatar");
 const avatarMedia = gsap.matchMedia();
+
+gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    gsap.timeline({
+        scrollTrigger: {
+            trigger: ".energy-core",
+            start: "top bottom",
+            end: "bottom top",
+            toggleActions: "play pause resume pause"
+        },
+        defaults: { ease: "power3.out", clearProps: "opacity,transform" }
+    })
+        .from(".core-field", { opacity: 0, scale: .9, duration: 1.15 })
+        .from(".core-signal", { opacity: 0, y: 12, stagger: .14, duration: .65 }, .35);
+});
 
 avatarMedia.add("(prefers-reduced-motion: no-preference)", () => {
     const reveal = gsap.timeline({
