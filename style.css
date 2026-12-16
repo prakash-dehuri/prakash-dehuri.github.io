@@ -1092,91 +1092,223 @@ main i, footer i { font-style: normal; }
 
 /* 21. ANIME DIGITAL AVATAR */
 
-.anime-container {
+.avatar {
     position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    overflow: clip;
+    height: clamp(410px, 34vw, 510px);
+    color: var(--white);
+    background:
+        radial-gradient(ellipse at 50% 46%, #b71837, #480b1b 44%, transparent 73%),
+        #0c090f;
+    border: 1px solid #ff174456;
+    border-radius: 18px;
+    box-shadow: 0 12px 60px #93001a28;
+}
+
+.avatar::before, .avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.avatar::before {
+    background-image:
+        linear-gradient(#ff526022 1px, transparent 1px),
+        linear-gradient(90deg, #ff526022 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center;
+    mask-image: linear-gradient(transparent, black 32%, black 74%, transparent);
+}
+
+.avatar::after {
+    background:
+        linear-gradient(transparent 55%, #09090b66 74%, #09090b 100%),
+        repeating-linear-gradient(transparent 0 3px, #1b040b0c 3px 4px);
+}
+
+.avatar-stage {
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
-    isolation: isolate;
-    min-height: 400px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-
-    background:
-        radial-gradient(
-            circle,
-            rgba(255,23,68,.16),
-            transparent 65%
-        ),
-        #10090D;
-
-    box-shadow: var(--glow);
+    transform-style: preserve-3d;
+    pointer-events: none;
 }
 
-.anime-avatar {
+.avatar-portrait {
+    position: absolute;
+    bottom: -3%;
+    height: 102%;
     width: 100%;
-    height: 100%;
-    min-height: 400px;
-    object-fit: cover;
+    max-width: none;
+    object-fit: contain;
+    object-position: center bottom;
+    transform: translateZ(32px);
+    mask-image: linear-gradient(to top, transparent, black 16%);
 }
 
-.anime-placeholder {
-    padding: 30px;
-    text-align: center;
-}
-
-.anime-placeholder span {
-    display: inline-block;
-    font-size: 75px;
-    color: var(--red);
-    text-shadow: 0 0 40px var(--red);
-    animation: hudRotate 15s linear infinite;
-}
-
-.anime-placeholder h3 {
-    font-size: 18px;
-    letter-spacing: 3px;
-    margin-top: 15px;
-}
-
-.anime-placeholder p {
-    color: var(--muted);
-    font-size: 12px;
-    margin-top: 12px;
-}
-
-.anime-label {
+.avatar-halo {
     position: absolute;
-    bottom: 20px;
-    left: 20px;
-    z-index: 4;
-    color: var(--red-light);
-    font-size: 10px;
-    letter-spacing: 2px;
+    top: 46%;
+    width: min(78%, 390px);
+    aspect-ratio: 1;
+    border: 1px solid #ff798077;
+    border-radius: 50%;
+    transform: translateY(-50%) translateZ(-32px);
+    box-shadow: inset 0 0 42px #ff174438, 0 0 45px #ff174438;
 }
 
-.anime-container::before {
+.avatar-halo::before, .avatar-halo::after {
     content: "";
     position: absolute;
-    inset: 15px;
-    border: 1px solid rgba(255,23,68,.2);
-    border-radius: 12px;
+    border-radius: inherit;
+}
+
+.avatar-halo::before {
+    inset: 5%;
+    background: repeating-conic-gradient(#ffb2a4ad 0deg .4deg, transparent .4deg 3deg);
+    mask-image: radial-gradient(closest-side, transparent 95%, black 96%);
+}
+
+.avatar-halo::after {
+    inset: 11%;
+    border: 1px solid #ffaf9666;
+    box-shadow: 0 0 0 6px #ff17441c, inset 0 0 65px #ff174477;
+}
+
+.avatar-ring {
+    position: absolute;
+    inset: -1%;
+    border-radius: 50%;
+    filter: drop-shadow(0 0 5px #ff1744);
+}
+
+.avatar-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(transparent 6%, #ff1744 16%, #ffdbc4 25%, transparent 25% 30%,
+        #ff5252 30% 33%, transparent 33% 56%, #ff1744 66%, #ffdbc4 75%,
+        transparent 75% 80%, #ff5252 80% 83%, transparent 83%);
+    mask-image: radial-gradient(closest-side, transparent 97%, black 98%);
+    animation: avatar-orbit 16s linear infinite;
+}
+
+.avatar-ring-tilted {
+    inset: -19%;
+    border: 1px solid #ff17447d;
+    transform: perspective(780px) rotateZ(-22deg) rotateX(58deg);
+}
+
+.avatar-ring-tilted::before {
+    animation-duration: 11s;
+    animation-direction: reverse;
+}
+
+.avatar-scan {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(transparent 39%, #ff174428 49.6%, #ff9491 50%, #ff174433 50.4%, transparent 54%);
+    mask-image: linear-gradient(90deg, transparent, black 24% 76%, transparent);
+    animation: avatar-sweep 6s ease-in-out infinite;
     pointer-events: none;
-    z-index: 2;
 }
 
-.anime-container::after {
+.avatar-signals, .avatar-caption {
+    position: absolute;
+    z-index: 1;
+    inset-inline: clamp(14px, 4.5cqw, 26px);
+    text-transform: uppercase;
+    font-size: clamp(9px, 2.4cqw, 11px);
+    font-weight: 600;
+    letter-spacing: .16em;
+}
+
+.avatar-signals {
+    top: 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.avatar-signals span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: avatar-drift 4s ease-in-out infinite alternate;
+}
+
+.avatar-serial::before {
+    content: "";
+    width: 14px;
+    height: 12px;
+    background: repeating-linear-gradient(90deg, var(--red) 0 3px, transparent 3px 5px);
+    transform: skew(-18deg);
+}
+
+.avatar-signals .avatar-status {
+    border: 1px solid #ff52524d;
+    background: #13090ed9;
+    border-radius: 20px;
+    padding: 5px 10px;
+    animation-delay: -3s;
+}
+
+.avatar-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #ff686d;
+    border-radius: 50%;
+    box-shadow: 0 0 9px var(--red);
+}
+
+.avatar-caption {
+    bottom: 5%;
+    color: #ff7478;
+}
+
+.avatar-caption::after {
     content: "";
     position: absolute;
-    left: 0;
+    bottom: 3px;
     right: 0;
-    top: 0;
-    height: 2px;
-    background: var(--red);
-    box-shadow: 0 0 20px var(--red);
-    pointer-events: none;
-    z-index: 3;
-    animation: aiScan 6s linear infinite;
+    width: 12%;
+    height: 24px;
+    background: repeating-linear-gradient(90deg, #ff5252 0 2px, transparent 2px 5px, #ff5252 5px 6px, transparent 6px 8px);
+}
+
+.avatar-caption strong {
+    display: block;
+    margin-top: 4px;
+    font: 800 clamp(14px, 4.4cqw, 24px)/1.15 'Syne', sans-serif;
+    color: var(--white);
+    letter-spacing: -.04em;
+    text-transform: none;
+}
+
+@keyframes avatar-orbit { to { transform: rotate(1turn); } }
+@keyframes avatar-drift { to { transform: translateY(5px); } }
+@keyframes avatar-sweep {
+    0% { transform: translateY(-46%); opacity: 0; }
+    10%, 50% { opacity: .75; }
+    65%, 100% { transform: translateY(44%); opacity: 0; }
+}
+
+.avatar:not(.is-visible) :is(.avatar-scan, .avatar-signals span),
+.avatar:not(.is-visible) .avatar-ring::before {
+    animation-play-state: paused;
+}
+
+@container (max-width: 390px) {
+    .avatar-signals { top: 4%; }
+    .avatar-portrait { height: 94%; bottom: 0; }
+    .avatar-halo { width: 88%; }
 }
 
 /* 22. SKILLS SECTION */
@@ -1624,13 +1756,7 @@ footer > a:last-child {
         padding: 24px;
     }
 
-    .anime-container {
-        min-height: 300px;
-    }
-
-    .anime-avatar {
-        min-height: 300px;
-    }
+    .avatar { height: clamp(310px, 94vw, 400px); }
 
     #neural-background {
         opacity: .35;
@@ -1665,7 +1791,7 @@ button:focus-visible {
     }
 
     .ai-scanner,
-    .anime-container::after,
+    .avatar-scan,
     .typing-text::after,
     .primary-btn::after {
         display: none;

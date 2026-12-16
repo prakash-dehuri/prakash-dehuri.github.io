@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 520" width="500" height="520">
+  <title>AI engineer in a neon headset</title>
+  <defs>
+    <linearGradient id="skin" x2="1" y2=".2">
+      <stop stop-color="#ffcd98"/>
+      <stop offset=".6" stop-color="#e99c70"/>
+      <stop offset="1" stop-color="#c95950"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2=".45" y2="1">
+      <stop stop-color="#4a455c"/>
+      <stop offset=".36" stop-color="#292537"/>
+      <stop offset="1" stop-color="#0b0914"/>
+    </linearGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#494255"/>
+      <stop offset=".52" stop-color="#242030"/>
+      <stop offset="1" stop-color="#0e0b15"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#ffb292"/>
+      <stop offset=".4" stop-color="#f42141"/>
+      <stop offset=".68" stop-color="#74112b"/>
+      <stop offset="1" stop-color="#ff3652"/>
+    </linearGradient>
+    <linearGradient id="iris" x2="0" y2="1">
+      <stop stop-color="#230918"/>
+      <stop offset=".58" stop-color="#aa1630"/>
+      <stop offset="1" stop-color="#ff7a46"/>
+    </linearGradient>
+    <g id="eye">
+      <ellipse rx="12" ry="14" fill="url(#iris)" stroke="#24101a" stroke-width="2"/>
+      <ellipse cy="-2" rx="5" ry="9" fill="#130a12"/>
+      <path d="M-8 7Q0 15 8 6L3 8 1 5-1 10Z" fill="#ffb268"/>
+      <circle cx="-5" cy="-5" r="3.8" fill="white"/>
+      <circle cx="6" cy="2" r="1.5" fill="#fff1c0"/>
+    </g>
+    <clipPath id="eyelids">
+      <path d="M158 207Q174 200 204 220Q173 235 158 207M234 220Q254 195 294 201Q280 231 234 220"/>
+    </clipPath>
+    <pattern id="vents" width="6" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)">
+      <path d="M0 0h3v4H0z" fill="#090811"/>
+    </pattern>
+  </defs>
+
+  <!-- Outer silhouette, nape and carbon collar -->
+  <g stroke="#100a15" stroke-width="3" stroke-linejoin="round">
+    <path fill="#110c19" stroke="url(#rim)" d="M150 214L119 232 132 203 92 211 130 165 331 108 385 153 368 157Q375 196 408 211L381 212 399 246 370 233Q376 270 399 283L365 276 376 300 350 291 344 324 246 369 173 284Z"/>
+    <path fill="url(#shell)" stroke="url(#rim)" d="M123 418L89 321 124 297 189 313 277 316 361 281 420 312 382 423Z"/>
+    <path fill="#130e1b" d="M96 323L138 316 177 340 289 343 362 298 413 313 350 442 159 442Z"/>
+    <path fill="#a14944" d="M204 286L198 365 160 400 232 465 346 408 315 350 312 244Z"/>
+    <path fill="#411626" stroke="none" d="M204 289L208 384 237 413 225 369 297 317 315 281 315 252Z"/>
+    <path fill="#f68057" stroke="none" d="M198 360L206 325 212 382 233 408Z"/>
+    <path fill="#200f21" d="M292 297L328 259 328 356 284 392 257 402 285 362Z"/>
+    <path fill="url(#vents)" d="M303 305L320 286 320 351 292 373Z"/>
+  </g>
+
+  <!-- Warm key light and stepped cel shadows -->
+  <path fill="url(#skin)" stroke="#190e1c" stroke-width="3" d="M153 138Q141 182 156 224L152 253 162 271 205 324Q216 338 231 332L298 293Q310 285 318 258Q352 258 361 225L349 145 278 89 190 110Z"/>
+  <path fill="#b94e46" d="M153 142L151 192 174 194 163 169 207 217 204 191 213 203 231 169 240 199 266 160 287 190 289 169 314 214 299 228 274 248 296 245 280 280 246 316 300 290 321 252 352 205 324 129 232 103Z"/>
+  <path fill="#691e34" d="M302 215L321 232 309 274 294 292 243 323 278 292 303 253 290 253 305 234Z"/>
+  <path fill="#ffb985" d="M161 225L187 235 181 241 204 233 195 263 180 274 192 295 158 255Z"/>
+  <path fill="#ffc090" d="M217 234L228 227 237 241 270 239 243 257 229 267Z"/>
+  <path fill="#ffe0a8" d="M152 195L159 219 156 253 170 278 154 254 155 227Z"/>
+  <path fill="#ff7950" d="M307 268L293 291 232 330 275 308 302 290Z"/>
+
+  <!-- Eyes and expression -->
+  <path fill="#963737" d="M156 199L171 198 209 214 207 223 193 228 188 225 203 218 158 206ZM229 219L234 205 279 191 300 196 271 224 249 228 258 222Z"/>
+  <g clip-path="url(#eyelids)">
+    <path fill="#fff1df" d="M145 186h163v55H145z"/>
+    <path fill="#d2acac" d="M147 200L204 219 155 211ZM231 221L254 196 300 195 289 207 260 208Z"/>
+    <use href="#eye" transform="translate(180 213) scale(.86 .91)"/>
+    <use href="#eye" transform="translate(258 210)"/>
+  </g>
+  <path fill="#190c18" d="M154 199Q173 196 205 219L174 207 160 207 164 215ZM230 222Q255 192 289 197L301 193 288 209 290 202Q262 201 230 222Z"/>
+  <path fill="#150b17" d="M149 176Q164 176 183 189L205 204 205 207 165 188ZM229 205L250 189 293 172 281 184 253 195 231 209Z"/>
+  <path fill="none" stroke="#5b262d" stroke-linecap="round" stroke-width="1.6" d="M170 220Q179 227 190 225M245 222Q266 228 281 216M245 202L266 194M172 197L193 206M205 261L209 263M219 261L224 260M213 299L230 298"/>
+  <path fill="#aa4a3a" d="M212 217L214 244 225 255 214 260 204 255 210 247Z"/>
+  <path fill="#ffdda6" d="M211 232L203 254 214 249Z"/>
+  <path fill="#52212a" d="M195 282L212 280 221 280 235 277 250 275 239 279 220 284 208 283Z"/>
+  <path fill="#ffd097" d="M205 287L234 283 221 290Z"/>
+  <path fill="none" stroke="#a54740" stroke-width="1.1" d="M189 238l-4 5m10-7-4 5m78-9-6 6m12-7-5 5m10-6-5 5"/>
+  <!-- Augmented reality lens and registration marks -->
+  <path d="M222 202L264 185 306 185 313 206 286 231 241 235 223 224Z" fill="#ff1643" fill-opacity=".09" stroke="#ff9d84" stroke-width="1.2"/>
+  <path d="M222 216V202L233 198M272 232L286 231 300 218M299 187H309L320 204" stroke="#fff2d6" stroke-width="2.5" fill="none"/>
+  <path d="M304 211H288m6-4v8M233 228h8m3 0h3" stroke="#ffdfca" fill="none"/>
+
+  <!-- Sculpted fringe with warm rim light -->
+  <path fill="url(#hair)" stroke="#100915" stroke-width="3" stroke-linejoin="round" d="M153 213L128 172 105 188 120 143 88 154Q114 136 135 99L115 101 150 78 140 67 194 63 178 41 225 51 262 15 255 43Q287 31 329 44L302 50Q339 57 364 91L340 85 390 126 369 124 389 171 365 159 380 203 351 192 342 241 318 259 310 200 281 153 274 179 245 149Q232 189 197 215L210 168 183 187 181 155Z"/>
+  <path fill="#100c19" d="M107 184L139 129 138 155 184 103 176 136 236 91 213 126 264 93 255 133 279 114 293 150 321 104 322 129 341 102 369 140 350 134 380 197 340 165 342 235 318 256 310 198 281 151 274 177 245 147 229 179 199 212 210 167 184 185 181 152 153 208 128 171Z"/>
+  <path fill="#343044" d="M135 142Q177 94 237 78L207 99 219 98 183 123 190 108 169 130 173 115ZM154 165L194 122 172 161 165 153 153 187ZM188 163L236 116 227 137 243 125 207 186 217 154ZM245 114L275 77 269 114 284 88 280 136 268 118 264 144ZM293 120L311 87 312 138 305 127 305 156Z"/>
+  <path fill="#171322" d="M115 133L149 87 135 119 196 77 170 104 212 88 189 101 152 111ZM157 76L199 66 232 73 209 78ZM224 61L251 30 243 58 289 45 255 69ZM282 61L321 78 309 75 328 103 305 86ZM324 96L355 116 334 111 351 155Z"/>
+  <path fill="#67566c" d="M116 129L151 89 141 111ZM136 121L167 90 161 100 209 81 184 94 177 104 175 98 159 111 161 105ZM177 76L211 67 221 71 204 72 210 76ZM200 53L225 55 239 47 227 62ZM229 88L267 64 249 86 248 80ZM245 54L279 42 301 43 272 46ZM197 142L217 119 216 126 232 115 207 141 210 133Z"/>
+  <path fill="#8c2038" d="M282 54Q325 56 357 86L337 81 374 114 337 98 345 111 315 85 323 88ZM316 122L329 112 342 162 328 146 333 174ZM347 124L367 125 385 167 362 155 374 191 351 158 362 161Z"/>
+  <path fill="none" stroke="url(#rim)" stroke-width="3" d="M91 153Q114 136 135 99L119 100 152 78 142 68 195 63 181 43 225 52 260 18 254 44Q287 32 325 44L300 50Q337 58 362 90L339 84 387 125 368 123 388 170 364 158 378 201"/>
+  <path fill="none" stroke="#ff5d60" stroke-width="1.5" d="M143 124L159 104 193 87M103 182L117 157M211 54Q220 30 248 20M322 73Q343 70 375 95M360 114L387 144M347 130L366 175M175 61L151 48"/>
+  <path fill="#120e1c" d="M195 127Q192 165 218 194Q178 163 181 136ZM244 116Q251 153 225 198Q263 155 254 114ZM265 113Q285 154 259 183Q292 159 281 127ZM311 118Q301 178 322 193L300 182 292 153Z"/>
+
+  <!-- Communications headset, ear cup and luminous circuit -->
+  <g stroke-linejoin="round">
+    <path d="M311 191L333 166 357 163 376 185 368 242 348 269 322 265 309 242Z" fill="#0b0913" stroke="#e0324a" stroke-width="3"/>
+    <path d="M333 183L349 80 367 86 353 180Z" fill="url(#shell)" stroke="#160b18" stroke-width="3"/>
+    <path d="M342 161L352 101 360 103 351 162Z" fill="#ff2447"/>
+    <path d="M325 192L341 173 365 175 377 196 367 230 350 253 330 251 317 232Z" fill="url(#shell)" stroke="#a096a8" stroke-width="1.5"/>
+    <ellipse cx="347" cy="212" rx="22" ry="31" transform="rotate(14 347 212)" fill="#0b0812" stroke="#ff2046" stroke-width="4"/>
+    <path d="M328 211Q335 182 351 183M347 241Q360 236 366 215" fill="none" stroke="#ffb2ab" stroke-width="2"/>
+    <path d="M344 195L356 194 344 210 354 210 336 231 341 215 334 215Z" fill="#ff3750"/>
+    <path d="M326 188L310 201 312 209 323 210" fill="#110a16" stroke="#ff455d" stroke-width="2"/>
+    <path d="M336 253L330 268 283 286 261 286" stroke="#110a16" stroke-width="7" fill="none"/>
+    <path d="M336 253L330 268 283 286" stroke="#9a818e" stroke-width="1.5" fill="none"/>
+    <rect x="253" y="279" width="28" height="12" rx="6" fill="#14101c"/>
+    <rect x="255" y="282" width="11" height="4" rx="2" fill="#ff4253"/>
+  </g>
+
+  <!-- Layered technical jacket -->
+  <path fill="url(#shell)" stroke="url(#rim)" stroke-width="4" d="M-8 528L30 437 72 404 150 372 96 324 165 347 221 415 248 420 291 376 349 337 414 313 373 385 465 425 510 526Z"/>
+  <path fill="#0c0a15" d="M23 520L60 447 136 411 109 386 154 365 212 416 229 418 246 410 329 357 418 312 378 385 447 420 361 423 293 486 313 520Z"/>
+  <path fill="#8d1532" d="M106 330L162 349 204 400 172 385 160 366ZM271 407L348 340 413 313 370 380 360 370Z"/>
+  <path fill="url(#shell)" stroke="#100d1b" stroke-width="3" d="M100 336L154 357 208 421 227 520 174 466 148 422 70 427 125 398ZM251 426L363 354 410 323 386 371 411 391 325 423 286 466 267 520 225 520Z"/>
+  <path fill="#100c19" d="M105 350L143 363 174 402 138 382ZM276 424L379 353 365 382 387 386 329 397 312 419 283 440Z"/>
+  <path fill="url(#rim)" d="M85 398L127 377 163 404 119 392 68 411 30 443 44 422ZM258 408L350 337 418 308 398 342 404 323 353 346ZM371 392L413 396 462 420 490 487 450 433 398 405Z"/>
+  <path fill="#ff4f5d" d="M124 333L165 345 192 378 158 352ZM273 423L347 368 338 382 293 412ZM321 406L332 400 315 419 305 425ZM56 435L99 418 90 427 46 445Z"/>
+  <path d="M204 420L221 520M260 422L239 520M366 416L424 423 453 505M78 470L117 434 149 440" stroke="#736476" stroke-width="2" fill="none"/>
+  <path d="M242 424L224 514" stroke="#af8294" stroke-width="4" stroke-dasharray="2 5"/>
+  <path fill="#211b2c" stroke="#66556c" stroke-width="2" d="M330 442L353 426 402 430 378 478 318 473Z"/>
+  <path fill="#ff3153" d="M356 434L369 435 346 462 334 461ZM375 436L387 437 364 464 352 463Z"/>
+</svg>

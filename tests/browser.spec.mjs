@@ -101,6 +101,50 @@ test("portrait, neural canvas, typography and section reveals", async ({ page },
     await expect(page.locator("#home")).toBeInViewport();
 });
 
+test("About avatar reveal, scanner, rings and parallax", async ({ page }, info) => {
+    const card = page.getByRole("figure", { name: "Prakash Dehuri" });
+    const portrait = card.locator(".avatar-portrait");
+    const stage = card.locator(".avatar-stage");
+    const scanner = card.locator(".avatar-scan");
+    const reduced = info.project.name === "reduced";
+    const rotation = () => stage.evaluate(el => {
+        const transform = getComputedStyle(el).transform;
+        return transform === "none" ? 0 : Math.abs(new DOMMatrix(transform).m13);
+    });
+    await expect(card).toHaveCount(1);
+    if (!reduced) await expect(portrait).toHaveCSS("opacity", "0");
+    await card.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await portrait.evaluate(img => img.decode());
+    await expect(portrait).toHaveAttribute("src", /ai-engineer.*\.svg/);
+    await expect(portrait).toHaveCSS("opacity", "1");
+    await expect(portrait).toHaveCSS("clip-path", "none");
+    await expect(card.locator(".avatar-caption")).toHaveCSS("opacity", "1");
+    await expect(card).toBeInViewport({ ratio: .99 });
+    await expect(card.locator(".avatar-status")).toHaveText("Online");
+    if (reduced) {
+        await expect(scanner).toBeHidden();
+        expect(await card.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+        await card.hover({ position: { x: 20, y: 50 } });
+        expect(await rotation()).toBe(0);
+    } else {
+        await expect(scanner).toHaveCSS("animation-name", "avatar-sweep");
+        await expect(scanner).toHaveCSS("animation-play-state", "running");
+        expect(await card.locator(".avatar-ring").evaluateAll(rings =>
+            rings.map(ring => getComputedStyle(ring, "::before").animationPlayState)
+        )).toEqual(["running", "running"]);
+        if (info.project.name === "desktop") {
+            await card.hover({ position: { x: 30, y: 90 } });
+            await expect.poll(rotation).toBeGreaterThan(.05);
+            await page.mouse.move(0, 0);
+            await expect.poll(rotation).toBeLessThan(.001);
+        }
+    }
+    await info.attach("About avatar", { body: await card.screenshot(), contentType: "image/png" });
+    await page.locator("#agents").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+    await expect(card).not.toBeInViewport();
+    if (!reduced) await expect(scanner).toHaveCSS("animation-play-state", "paused");
+});
+
 test("responsive layout, navigation and buttons", async ({ page }) => {
     const menu = page.locator("#menuBtn");
     for (const link of await page.locator("#navLinks a").all()) {
@@ -120,7 +164,7 @@ test("responsive layout, navigation and buttons", async ({ page }) => {
     await expect(page.locator(".contact-buttons a").last()).toHaveAttribute("href", /^https:\/\/github.com\//);
     expect(await page.locator("#home").evaluate(el => el.scrollLeft)).toBe(0);
     expect(await page.evaluate(() => {
-        const overflow = [...document.querySelectorAll(".hero-title, .profile-photo, .section h2, article, .contact-buttons, #pd-launch")]
+        const overflow = [...document.querySelectorAll(".hero-title, .profile-photo, .section h2, .avatar-caption, article, .contact-buttons, #pd-launch")]
             .filter(el => {
                 const rect = el.getBoundingClientRect();
                 return rect.left < -1 || rect.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 2;

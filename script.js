@@ -504,6 +504,63 @@ if (!reduceMotion) {
     });
 }
 
+// Avatar effects share the existing GSAP ticker. CSS handles the idle loops.
+const avatar = document.querySelector(".avatar");
+const avatarMedia = gsap.matchMedia();
+
+avatarMedia.add("(prefers-reduced-motion: no-preference)", () => {
+    const reveal = gsap.timeline({
+        paused: true,
+        defaults: { ease: "power3.out" }
+    });
+    reveal
+        .fromTo(".avatar-portrait", {
+            clipPath: "inset(0% 0% 100% 0%)", opacity: 0
+        }, {
+            clipPath: "inset(0% 0% 0% 0%)", opacity: 1,
+            duration: 1.15, clearProps: "clipPath,opacity"
+        })
+        .from(".avatar-signals", { opacity: 0, y: -8, duration: .55 }, .25)
+        .from(".avatar-caption", { opacity: 0, y: 14, duration: .65 }, .55);
+
+    ScrollTrigger.create({
+        trigger: avatar,
+        start: "top bottom",
+        end: "bottom top",
+        toggleClass: "is-visible",
+        onEnter: () => reveal.play(),
+        onEnterBack: () => reveal.play()
+    });
+    return () => avatar.classList.remove("is-visible");
+});
+
+avatarMedia.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", () => {
+    const stage = avatar.querySelector(".avatar-stage");
+    gsap.set(stage, { transformPerspective: 950 });
+    const ease = { duration: .55, ease: "power3.out" };
+    const tilt = gsap.quickTo(stage, "rotationX", ease);
+    const turn = gsap.quickTo(stage, "rotationY", ease);
+
+    function follow(event) {
+        if (event.pointerType === "touch") return;
+        const bounds = avatar.getBoundingClientRect();
+        tilt((.5 - (event.clientY - bounds.top) / bounds.height) * 12);
+        turn(((event.clientX - bounds.left) / bounds.width - .5) * 18);
+    }
+    function center() {
+        tilt(0);
+        turn(0);
+    }
+    avatar.addEventListener("pointermove", follow);
+    avatar.addEventListener("pointerleave", center);
+    avatar.addEventListener("pointercancel", center);
+    return () => {
+        avatar.removeEventListener("pointermove", follow);
+        avatar.removeEventListener("pointerleave", center);
+        avatar.removeEventListener("pointercancel", center);
+    };
+});
+
 // ========================================
 // 09. REAL-TIME RED CURSOR GLOW
 // ========================================
