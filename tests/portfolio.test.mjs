@@ -3,7 +3,7 @@ import { readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { build } from "vite";
 import { resolve, dirname } from "node:path";
-import { ageInIndia } from "../identity.mjs";
+import { ageInIndia, averageSGPA } from "../identity.mjs";
 
 test("age changes at midnight on the birthday in India", () => {
     assert.equal(ageInIndia("2005-01-13", new Date("2027-01-12T18:29:59Z")), 21);
@@ -12,6 +12,17 @@ test("age changes at midnight on the birthday in India", () => {
 });
 
 const html = readFileSync("index.html", "utf8");
+test("the SGPA fallback matches the arithmetic mean of the published results", () => {
+    const results = [...html.matchAll(/<data value="([\d.]+)">([\d.]+)<\/data>/g)];
+    const scores = results.map(([, value, displayed]) => {
+        assert.equal(value, displayed);
+        return Number(value);
+    });
+    assert.deepEqual(scores, [8.42, 8, 6.80, 7.64, 7.75, 8]);
+    assert.equal(averageSGPA(scores).toFixed(2), "7.77");
+    assert.equal(averageSGPA([5, 8, 9, 10]), 8);
+    assert.equal(html.match(/id="sgpa-mean">([\d.]+)/)[1], averageSGPA(scores).toFixed(2));
+});
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 
 test("navigation and accessibility references resolve to unique IDs", () => {

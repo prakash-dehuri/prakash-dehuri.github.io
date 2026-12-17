@@ -44,7 +44,7 @@
     <link rel="stylesheet" href="./style.css">
     <link rel="stylesheet" href="./gallery.css">
     <link rel="stylesheet" href="./identity.css">
-    <noscript><style>.loader { display: none; }</style></noscript>
+    <noscript><style>#loader { display: none; }</style></noscript>
 
 </head>
 
@@ -471,26 +471,56 @@
             <p class="eyebrow">02 / EDUCATION</p>
             <h2>Academic <span>journey.</span></h2>
             <div class="academic-grid">
-                <div class="degree glass" data-tilt>
-                    <span class="session">Academic session · 2023–2027</span>
-                    <h3>Bachelor of Computer Application (BCA)</h3>
-                    <div>Midnapore City College</div>
-                    <div>Vidyasagar University</div>
-                </div>
                 <div class="timeline">
-                    <details>
-                        <summary><span>2023</span>Session begins</summary>
-                        <div>I started my BCA at Midnapore City College.</div>
+                    <details class="degree glass" data-tilt>
+                        <summary>
+                            <span>2023–2027 · Pursuing</span>
+                            <strong>Bachelor of Computer Application (BCA)</strong>
+                            <small>Midnapore City College</small>
+                            <small>Vidyasagar University</small>
+                        </summary>
+                        <div>My session is scheduled to end in 2027. I'm exploring machine learning and data analytics through <a href="#projects">my projects ↗</a>.</div>
                     </details>
-                    <details open>
-                        <summary><span>In progress</span>Areas of interest</summary>
-                        <div>I'm exploring machine learning and data analytics through <a href="#projects">my projects ↗</a>.</div>
+                    <details class="glass" data-tilt>
+                        <summary><span>2023 · WBCHSE</span>Higher Secondary <b>58%</b></summary>
+                        <div>West Bengal Council of Higher Secondary Education</div>
                     </details>
-                    <details>
-                        <summary><span>2027</span>Expected session end</summary>
-                        <div>My BCA session at Vidyasagar University is scheduled to end in 2027.</div>
+                    <details class="glass" data-tilt>
+                        <summary><span>2021 · WBBSE</span>Secondary <b>61%</b></summary>
+                        <div>West Bengal Board of Secondary Education</div>
                     </details>
                 </div>
+                <figure class="performance glass" aria-labelledby="graph-title">
+                    <figcaption id="graph-title">Academic performance</figcaption>
+                    <div class="average">
+                        <strong id="sgpa-mean">7.77</strong>
+                        <span>Average SGPA<small>Arithmetic mean of six semesters</small></span>
+                    </div>
+                    <div class="chart">
+                        <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                            <defs>
+                                <linearGradient id="chart-fill" x2="0" y2="1">
+                                    <stop stop-color="#ff1744" stop-opacity=".4"/>
+                                    <stop offset="1" stop-color="#ff1744" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M0 0H600M0 50H600M0 100H600M0 150H600M0 200H600" fill="none" stroke="#ffffff21" stroke-dasharray="4 6"/>
+                            <polygon fill="url(#chart-fill)"/>
+                            <polyline fill="none" stroke="#ff3556" stroke-width="3" stroke-linejoin="round" pathLength="1" vector-effect="non-scaling-stroke"/>
+                        </svg>
+                        <div class="chart-scale" aria-hidden="true"><span>10</span><span>9</span><span>8</span><span>7</span><span>6</span></div>
+                        <ol class="semesters" aria-label="SGPA by semester">
+                            <li>Semester 1 <data value="8.42">8.42</data></li>
+                            <li>Semester 2 <data value="8.00">8.00</data></li>
+                            <li>Semester 3 <data value="6.80">6.80</data></li>
+                            <li>Semester 4 <data value="7.64">7.64</data></li>
+                            <li>Semester 5 <data value="7.75">7.75</data></li>
+                            <li>Semester 6 <data value="8.00">8.00</data></li>
+                        </ol>
+                        <div class="score-tip" role="tooltip" id="score-tip" hidden></div>
+                    </div>
+                    <small class="chart-help">Select a semester to compare results.</small>
+                </figure>
             </div>
         </section>
 

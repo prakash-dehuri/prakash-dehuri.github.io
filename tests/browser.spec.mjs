@@ -262,6 +262,66 @@ test("personal identity, social links, interests and education timeline", async 
     await expect(entry.locator("div")).toBeHidden();
 });
 
+test("academic timeline and interactive SGPA graph", async ({ page }, info) => {
+    const section = page.locator("#academics");
+    const graph = section.locator(".performance");
+    const scores = ["8.42", "8.00", "6.80", "7.64", "7.75", "8.00"];
+    const buttons = graph.getByRole("button");
+    const tip = graph.getByRole("tooltip");
+    await expect(section.locator("summary")).toHaveCount(3);
+    await expect(section.locator(".degree summary")).toContainText("2023–2027 · Pursuing");
+    await expect(section.locator("summary b")).toHaveText(["58%", "61%"]);
+    await section.locator("summary").nth(1).click();
+    await expect(section.getByText("West Bengal Council of Higher Secondary Education")).toBeVisible();
+    await section.locator("summary").nth(1).click();
+    await graph.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+    await expect(buttons).toHaveCount(6);
+    await expect(graph.locator("polyline")).toHaveCSS("stroke-dasharray", "none");
+    await expect(graph.locator("#sgpa-mean")).toHaveText("7.77");
+    await expect(graph.locator("data")).toHaveText(scores);
+    await expect(graph).not.toContainText(/CGPA/i);
+    const points = await graph.locator("polyline").evaluate(el => Array.from(el.points, p => [p.x, p.y]));
+    for (const [i, value] of scores.entries()) {
+        expect(points[i][0]).toBe(50 + i * 100);
+        expect(points[i][1]).toBeCloseTo((10 - Number(value)) * 50);
+        await expect(buttons.nth(i)).toHaveAccessibleName("Semester " + (i + 1) + ", SGPA " + value);
+    }
+    if (info.project.name === "mobile") await buttons.nth(2).tap();
+    else await buttons.nth(2).click();
+    await expect(tip).toContainText("-1.20 vs. semester 2");
+    await buttons.nth(2).press("ArrowRight");
+    await expect(buttons.nth(3)).toBeFocused();
+    await expect(tip).toContainText("+0.84 vs. semester 3");
+    await info.attach("Academic performance", { body: await section.screenshot(), contentType: "image/png" });
+    await page.keyboard.press("Escape");
+    await expect(tip).toBeHidden();
+    await buttons.first().focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(buttons.last()).toBeFocused();
+    await expect(tip).toContainText("Semester 6 · 8.00 SGPA");
+    const bounds = await tip.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width);
+    expect(await graph.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test("academic results are readable without JavaScript", async ({ browser, baseURL, viewport }) => {
+    const reader = await browser.newPage({ javaScriptEnabled: false, viewport });
+    try {
+        await reader.goto(baseURL + "/#academics");
+        await expect(reader.locator("#loader")).toBeHidden();
+        const section = reader.locator("#academics");
+        await expect(section.locator("#sgpa-mean")).toHaveText("7.77");
+        await expect(section.locator(".semesters li:visible")).toHaveCount(6);
+        await expect(section.locator("data")).toHaveText(["8.42", "8.00", "6.80", "7.64", "7.75", "8.00"]);
+        await expect(section.locator(".chart svg")).toBeHidden();
+        await section.locator("summary").last().click();
+        await expect(section.getByText("West Bengal Board of Secondary Education")).toBeVisible();
+    } finally {
+        await reader.close();
+    }
+});
+
 test("skill filters, project views and Forage simulation stay independent", async ({ page }) => {
     const skills = page.locator("#skills");
     const projects = page.locator("#projects");
