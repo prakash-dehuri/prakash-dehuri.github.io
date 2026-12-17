@@ -1,6 +1,7 @@
 
 import { gsap } from "gsap";
 import { setupGallery } from "./gallery.js";
+import { setupIdentity } from "./identity.mjs";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { SplitText } from "gsap/SplitText";
@@ -21,6 +22,7 @@ const desktopPointer = window.matchMedia(
 ).matches;
 
 const hero = document.querySelector(".hero");
+setupIdentity({ gsap, ScrollTrigger });
 setupGallery({ gsap, ScrollTrigger, reduceMotion, desktopPointer });
 const loader = document.getElementById("loader");
 const heroVisual = document.querySelector(".hero-visual");

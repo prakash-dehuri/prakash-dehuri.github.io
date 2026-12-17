@@ -1,7 +1,36 @@
-export function setupGallery({ gsap, ScrollTrigger, reduceMotion, desktopPointer }) {
+function setupFilters(section, { gsap, ScrollTrigger, reduceMotion }) {
+    const filters = section.querySelector(".filters");
+    const nodes = section.querySelectorAll("[data-node]");
+    const cards = [...section.querySelectorAll("article[data-item]")];
+    const status = section.querySelector("output");
+    filters.hidden = false;
+
+    function filter(category, skill) {
+        for (const button of filters.children) {
+            button.setAttribute("aria-pressed", !skill && button.dataset.filter === category);
+        }
+        for (const node of nodes) node.setAttribute("aria-pressed", node.dataset.node === skill);
+        const visible = cards.filter(card => {
+            card.hidden = skill ? card.dataset.skill !== skill : category !== "all" && category !== card.dataset.item;
+            return !card.hidden;
+        });
+        status.textContent = visible.length + " of " + cards.length + " " + status.dataset.label;
+        ScrollTrigger.refresh();
+        if (!reduceMotion) gsap.fromTo(visible, { opacity: .3 }, { opacity: 1, duration: .3, overwrite: "auto" });
+    }
+    for (const button of filters.children) button.onclick = () => filter(button.dataset.filter);
+    for (const node of nodes) {
+        node.onclick = () => filter("all", node.getAttribute("aria-pressed") === "true" ? null : node.dataset.node);
+    }
+}
+
+export function setupGallery(options) {
+    const { gsap, ScrollTrigger, reduceMotion, desktopPointer } = options;
     const gallery = document.querySelector("#experience");
     const cards = [...gallery.querySelectorAll(".credential")];
-    const filters = gallery.querySelector(".filters");
+    for (const section of document.querySelectorAll("#skills, #projects, #experience")) {
+        setupFilters(section, options);
+    }
     const dialog = document.querySelector("#portfolio-detail");
     const body = dialog.querySelector(".detail-body");
     const content = dialog.querySelector("#detail-content");
@@ -43,21 +72,9 @@ export function setupGallery({ gsap, ScrollTrigger, reduceMotion, desktopPointer
     dialog.querySelector("#close-detail").onclick = () => dialog.close();
     dialog.onclose = collapse;
 
-    filters.hidden = false;
-    filters.onclick = event => {
-        const selected = event.target.closest("[data-filter]");
-        if (!selected) return;
-        for (const button of filters.children) button.setAttribute("aria-pressed", button === selected);
-        const visible = cards.filter(card => {
-            card.hidden = selected.dataset.filter !== "all" && selected.dataset.filter !== card.dataset.item;
-            return !card.hidden;
-        });
-        gallery.querySelector("output").textContent = visible.length + " of " + cards.length + " certificates";
-        ScrollTrigger.refresh();
-        if (!reduceMotion) gsap.fromTo(visible, { opacity: .3 }, { opacity: 1, duration: .3, overwrite: "auto" });
-    };
-    for (const card of cards) {
+    for (const card of document.querySelectorAll(".credential, .project-card")) {
         const button = card.querySelector(".inspect");
+        const project = card.querySelector("template:not([data-public-preview])");
         // Read before SplitText temporarily rewrites the word boundaries.
         const title = card.querySelector("h3").textContent;
         const details = Array.from(card.querySelectorAll(".card-meta,.issuer,.issued,p"), el => el.textContent);
@@ -69,7 +86,8 @@ export function setupGallery({ gsap, ScrollTrigger, reduceMotion, desktopPointer
         }
         button.hidden = false;
         button.onclick = () => {
-            dialog.querySelector("#detail-type").textContent = preview ? "Certificate preview" : "Program summary";
+            dialog.querySelector("#detail-type").textContent = project ? "Project overview" :
+                preview ? "Certificate preview" : "Program summary";
             dialog.querySelector("#detail-title").textContent = title;
             content.replaceChildren(...details.map(text => {
                 const line = document.createElement("div");
@@ -77,24 +95,15 @@ export function setupGallery({ gsap, ScrollTrigger, reduceMotion, desktopPointer
                 return line;
             }));
             if (preview) content.prepend(preview.cloneNode(true));
+            if (project) content.replaceChildren(project.content.cloneNode(true));
             resize(1);
             dialog.showModal();
             body.scrollTop = 0;
             body.scrollLeft = 0;
         };
-        if (reduceMotion || !desktopPointer) continue;
-        const turn = gsap.quickTo(card, "rotationY", { duration: .35 });
-        const tilt = gsap.quickTo(card, "rotationX", { duration: .35 });
-        gsap.set(card, { transformPerspective: 950 });
-        card.onpointermove = event => {
-            const box = card.getBoundingClientRect();
-            const x = (event.clientX - box.left) / box.width;
-            const y = (event.clientY - box.top) / box.height;
-            turn((x - .5) * 10);
-            tilt((.5 - y) * 10);
-            card.style.setProperty("--shine", x * 100 + "%");
-        };
-        card.onpointerleave = () => { turn(0); tilt(0); };
+    }
+    if (desktopPointer && !reduceMotion) {
+        for (const card of document.querySelectorAll("[data-tilt]")) setupTilt(card, gsap);
     }
     if (!reduceMotion) {
         ScrollTrigger.create({
@@ -110,4 +119,19 @@ export function setupGallery({ gsap, ScrollTrigger, reduceMotion, desktopPointer
             }
         });
     }
+}
+
+function setupTilt(card, gsap) {
+    const turn = gsap.quickTo(card, "rotationY", { duration: .35 });
+    const tilt = gsap.quickTo(card, "rotationX", { duration: .35 });
+    gsap.set(card, { transformPerspective: 950 });
+    card.onpointermove = event => {
+        const box = card.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width;
+        const y = (event.clientY - box.top) / box.height;
+        turn((x - .5) * 10);
+        tilt((.5 - y) * 10);
+        card.style.setProperty("--shine", x * 100 + "%");
+    };
+    card.onpointercancel = card.onpointerleave = () => { turn(0); tilt(0); };
 }

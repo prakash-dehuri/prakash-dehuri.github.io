@@ -211,14 +211,15 @@ test("Energy Core shares WebGL, rotates on input and pauses out of view", async 
     expect((await sphere()).equals(still)).toBe(true);
     await field.press("ArrowRight");
     await expect(panel).toHaveCSS("outline-style", "solid");
-    expect((await sphere()).equals(still)).toBe(false);
+    // WebGL may present a keyboard or pointer update on the following frame.
+    await expect.poll(async () => (await sphere()).equals(still)).toBe(false);
     await field.press("Home");
-    expect((await sphere()).equals(still)).toBe(true);
+    await expect.poll(async () => (await sphere()).equals(still)).toBe(true);
     await page.mouse.move(bounds.x + bounds.width * .45, bounds.y + bounds.height / 2);
     await page.mouse.down();
     await page.mouse.move(bounds.x + bounds.width * .62, bounds.y + bounds.height / 2);
     await page.mouse.up();
-    expect((await sphere()).equals(still)).toBe(false);
+    await expect.poll(async () => (await sphere()).equals(still)).toBe(false);
     await toggle.click();
     await expect(panel).toHaveClass(/is-playing/);
     await page.locator("#projects").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
@@ -227,6 +228,61 @@ test("Energy Core shares WebGL, rotates on input and pauses out of view", async 
     await expect(hero).toBeVisible();
     expect(await hero.evaluate((el, first) => el === first, original)).toBe(true);
     await original.dispose();
+});
+
+test("personal identity, social links, interests and education timeline", async ({ page }, info) => {
+    const profile = page.locator(".profile-panel");
+    await profile.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(profile.locator("img")).toHaveAttribute("src", await page.locator(".profile-photo").getAttribute("src"));
+    await profile.locator("img").evaluate(img => img.decode());
+    await expect(profile.locator("#birthday")).toHaveAttribute("datetime", "2005-01-13");
+    await expect(profile.locator("#age")).toHaveText(/^\d+ years$/);
+    await expect(profile.locator(".facts")).toContainText("Kharikar, West Midnapore, West Bengal, India");
+    await expect(profile.locator(".facts")).toContainText("Bengali, English, Hindi");
+    await expect(profile.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/prakash-dehuri-6517a03a9/");
+    await expect(profile.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/prakash-dehuri");
+    await expect(page.locator(".interests li")).toHaveText(["Gaming", "Data Analytics", "Artificial Intelligence", "Machine Learning"]);
+    await expect(profile.locator(".facts > div").last()).toHaveCSS("opacity", "1");
+    await expect(profile.locator("p i")).toHaveCount(0);
+    await info.attach("Identity", { body: await page.locator("#about").screenshot(), contentType: "image/png" });
+    if (info.project.name === "desktop") {
+        await profile.hover({ position: { x: 40, y: 80 } });
+        await expect.poll(() => profile.evaluate(el => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m13))).toBeGreaterThan(.02);
+    } else if (info.project.name === "reduced") {
+        await expect(profile).toHaveCSS("transform", "none");
+    }
+    await expect(page.locator(".degree")).toContainText("2023–2027");
+    await expect(page.locator(".degree")).toContainText("Midnapore City College");
+    await expect(page.locator(".degree")).toContainText("Vidyasagar University");
+    const entry = page.locator(".timeline details").first();
+    await entry.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(entry.locator("div")).toBeVisible();
+    await page.keyboard.press("Space");
+    await expect(entry.locator("div")).toBeHidden();
+});
+
+test("skill filters, project views and Forage simulation stay independent", async ({ page }) => {
+    const skills = page.locator("#skills");
+    const projects = page.locator("#projects");
+    await skills.locator('[data-node="ml"]').click();
+    await expect(skills.locator("article:visible")).toHaveCount(1);
+    await expect(skills.locator("article:visible h3")).toHaveText("Machine Learning");
+    await skills.locator('[data-filter="data"]').click();
+    await expect(skills.locator("article:visible")).toHaveCount(2);
+    await skills.locator('[data-filter="all"]').click();
+    await expect(skills.locator("article:visible")).toHaveCount(8);
+    for (const [category, title] of [["career", "SkillBridge AI"], ["data", "Hidden Inflation Tracker"]]) {
+        await projects.locator(`[data-filter="${category}"]`).click();
+        await expect(projects.locator("article:visible")).toHaveCount(1);
+        await projects.locator(".inspect:visible").click();
+        await expect(page.locator("#detail-title")).toHaveText(title);
+        await expect(page.locator("#detail-content ol li")).toHaveCount(3);
+        await page.keyboard.press("Escape");
+    }
+    const simulation = page.locator('.credential[data-item="job"]').filter({ has: page.getByText("Data Analytics Job Simulation", { exact: true }) });
+    await expect(simulation.locator(".issuer")).toHaveText("Deloitte · Forage");
+    await expect(simulation.locator(".card-meta")).toHaveText("Virtual job simulation");
 });
 
 test("certificate filters, accessible summary, zoom and fullscreen", async ({ page }) => {

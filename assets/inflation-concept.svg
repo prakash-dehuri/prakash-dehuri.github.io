@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" fill="none">
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path stroke="#ff6873" stroke-opacity=".15" d="M36 0H0V36"/>
+      <path stroke="#ff9292" stroke-opacity=".38" d="M0 3V0h3"/>
+    </pattern>
+    <radialGradient id="sky">
+      <stop stop-color="#690d26"/><stop offset="1" stop-color="#120911"/>
+    </radialGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#ff5263"/><stop offset="1" stop-color="#ff1744" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="light" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v300H0z"/>
+  <path fill="url(#grid)" d="M0 0h640v300H0z"/>
+  <path d="M0 257 79 233 133 166 199 195 269 138 322 154 393 76 454 141 526 111 640 44V300H0Z" fill="url(#red)" opacity=".5"/>
+  <g stroke-width="12" stroke="url(#red)">
+    <path d="M53 203v77"/>
+    <path d="M94 215v65"/>
+    <path d="M135 148v132"/>
+    <path d="M176 185v95"/>
+    <path d="M217 158v122"/>
+    <path d="M258 169v111"/>
+    <path d="M299 139v141"/>
+    <path d="M340 158v122"/>
+    <path d="M381 104v176"/>
+    <path d="M422 155v125"/>
+    <path d="M463 134v146"/>
+    <path d="M504 144v136"/>
+    <path d="M545 94v186"/>
+    <path d="M586 75v205"/>
+  </g>
+  <path d="M0 254Q130 162 219 186T402 163 640 118" stroke="#ffd7bd" stroke-dasharray="6 7" stroke-width="2"/>
+  <path id="plot" stroke="#ff1744" stroke-width="10" filter="url(#light)" d="M0 257 79 233 133 166 199 195 269 138 322 154 393 76 454 141 526 111 640 44"/>
+  <path stroke="#ff9287" stroke-width="3" d="M0 257 79 233 133 166 199 195 269 138 322 154 393 76 454 141 526 111 640 44"/>
+  <g fill="#fff" stroke="#ff1744" stroke-width="3">
+    <circle cx="133" cy="166" r="6"/><circle cx="269" cy="138" r="6"/><circle cx="393" cy="76" r="8"/><circle cx="526" cy="111" r="6"/>
+  </g>
+  <path stroke="#ff5275" stroke-dasharray="3 4" d="M393 0V300M0 76H640"/>
+  <circle cx="393" cy="76" r="25" stroke="#ff375c" stroke-width="2"/>
+  <circle cx="393" cy="76" r="33" stroke="#ff375c" stroke-dasharray="3 4"/>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" fill="none">
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path stroke="#ff6873" stroke-opacity=".15" d="M36 0H0V36"/>
+      <path stroke="#ff9292" stroke-opacity=".38" d="M0 3V0h3"/>
+    </pattern>
+    <radialGradient id="sky">
+      <stop stop-color="#690d26"/><stop offset="1" stop-color="#120911"/>
+    </radialGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#ff5263"/><stop offset="1" stop-color="#ff1744" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="light" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v300H0z"/>
+  <path fill="url(#grid)" d="M0 0h640v300H0z"/>
+  <g stroke="#ff5275" stroke-opacity=".75">
+    <path d="M0 96h82l37 37h69l23 22h218l58-58h44l47-46h62M0 214h140l50-50h255l52 52h52l37 37h54"/>
+    <path stroke-dasharray="3 6" d="M0 116h77l38 38h113m191 22h36l73 73h112"/>
+    <ellipse cx="320" cy="150" rx="235" ry="80" transform="rotate(-13 320 150)"/>
+    <circle cx="320" cy="150" r="111" stroke-dasharray="2 7"/>
+    <circle cx="320" cy="150" r="94"/>
+  </g>
+  <path d="M143 186Q319-27 502 124M142 191Q311 365 504 125" stroke="#ff2954" stroke-width="8" filter="url(#light)"/>
+  <path d="M143 186Q319-27 502 124M142 191Q311 365 504 125" stroke="#ff938b" stroke-width="2"/>
+  <g stroke="#ff5263" fill="#2b0c1a">
+    <circle cx="143" cy="186" r="30"/><circle cx="502" cy="124" r="30"/>
+    <path fill="#230716" stroke-width="4" d="M320 69L390 109V191L320 231 250 191V109Z"/>
+    <path fill="url(#red)" d="M320 86L375 118V182L320 214 265 182V118Z"/>
+  </g>
+  <g stroke="#ffe4e0" stroke-width="3" stroke-linejoin="round">
+    <circle cx="143" cy="179" r="7"/><path d="M130 199c0-16 26-16 26 0"/>
+    <rect x="487" y="117" width="30" height="20" rx="3"/><path d="M497 117v-5h10v5m-20 8h30"/>
+    <path d="M284 170v-38l36-20 36 20v38l-36 20Zm0-38 36 20 36-20m-36 20v38"/>
+  </g>
+  <path stroke="#ffebce" stroke-width="6" stroke-linecap="round" d="M83 96h1m47 118h1m185-102h6m203-15h1m48 143h1"/>
+</svg>

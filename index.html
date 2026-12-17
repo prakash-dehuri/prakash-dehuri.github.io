@@ -43,10 +43,27 @@
 
     <link rel="stylesheet" href="./style.css">
     <link rel="stylesheet" href="./gallery.css">
+    <link rel="stylesheet" href="./identity.css">
+    <noscript><style>.loader { display: none; }</style></noscript>
 
 </head>
 
 <body>
+    <svg width="0" height="0" class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <symbol id="ico-ai" viewBox="0 0 24 24"><path d="M12 2L22 8v8l-10 6-10-6V8zm0 0v10m10 4L12 12 2 16M2 8l10 4 10-4M12 12v10"/></symbol>
+            <symbol id="ico-ml" viewBox="0 0 24 24"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="12" r="3"/><circle cx="5" cy="19" r="3"/><path d="M8 6l8 5m0 2-8 5M5 8v8"/></symbol>
+            <symbol id="ico-deep" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+            <symbol id="ico-data" viewBox="0 0 24 24"><path d="M3 2v19h19M7 17v-4m5 4V9m5 8v-7m5 7V4M7 10l5-5 5 1 4-4"/></symbol>
+            <symbol id="ico-code" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></symbol>
+            <symbol id="ico-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></symbol>
+            <symbol id="ico-web" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.1M9 6.5h.1M6 13h5m-5 3h9"/></symbol>
+            <symbol id="ico-auto" viewBox="0 0 24 24"><path d="M8 3h8a5 5 0 0 1 5 5v3l-3-3m3 3 2-3M16 21H8a5 5 0 0 1-5-5v-3l3 3m-3-3-2 3M13 6l-5 7h5l-2 5 5-8h-5z"/></symbol>
+            <symbol id="ico-game" viewBox="0 0 24 24"><path d="M9 6h6c4 0 5 2 6 7l1 4q0 5-6-1H8q-6 6-6 1l1-4q1-7 6-7Zm-4 6h5m-2.5-2.5v5M16 13h.1M18 10h.1"/></symbol>
+            <symbol id="ico-in" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 2h18q1 0 1 1v18q0 1-1 1H3q-1 0-1-1V3q0-1 1-1Zm2 8v9h3v-9Zm1.5-5A1.7 1.7 0 1 0 6.5 8.4 1.7 1.7 0 0 0 6.5 5Zm4 5v9h3v-5c0-2.6 3-2.6 3 0v5h3v-5.7c0-4.6-4.6-4.5-6.1-2.4V10Z" fill-rule="evenodd"/></symbol>
+            <symbol id="ico-git" viewBox="0 0 24 24"><path d="M8 21v-3c-5 1-4-2-6-3m14 6v-4q0-1-1-2 6-1 6-6 0-2-2-4l.1-3-4 1.7a15 15 0 0 0-6 0L5 2l.2 3Q3 7 3 9q0 5 6 6-1 1-1 3"/></symbol>
+        </defs>
+    </svg>
 
     <!-- =====================================
          01. CINEMATIC PRELOADER
@@ -94,6 +111,7 @@
 
             <a href="#about">About</a>
 
+            <a href="#academics">Education</a>
             <a href="#skills">Skills</a>
 
             <a href="#agents">AI Agents</a>
@@ -387,65 +405,31 @@
 
             </p>
 
-            <h2>
-
-                Turning ideas into
-
-                <span>intelligent solutions.</span>
-
-            </h2>
-
-
+            <h2>Personal <span>identity.</span></h2>
             <div class="about-grid">
-
-
-                <!-- PERSONAL INFORMATION -->
-
-                <div class="about-content">
-
-                    <p class="section-description">
-
-                        I am Prakash Dehuri, a Bachelor of Computer
-                        Applications student at Midnapore City College.
-
-                        I am passionate about Artificial Intelligence,
-                        Machine Learning, Deep Learning and Data Analytics.
-
-                    </p>
-
-                    <p class="section-description">
-
-                        My goal is to develop intelligent systems
-                        and practical technology solutions that
-                        create meaningful impact.
-
-                    </p>
-
-
-                    <!-- EDUCATION CARD -->
-
-                    <div class="education-card">
-
-                        <span>
-
-                            EDUCATION / 2023 - 2027
-
-                        </span>
-
-                        <h3>
-
-                            Bachelor of Computer Applications
-
-                        </h3>
-
-                        <p>Midnapore City College</p>
-
-                        <p>Vidyasagar University</p>
-
+                <div class="profile-panel glass" data-tilt>
+                    <div class="profile-row">
+                        <img src="./assets/profile.png" alt="Prakash Dehuri" width="96" height="96" loading="lazy">
+                        <div>
+                            <h3>Prakash Dehuri</h3>
+                            <strong>AI &amp; ML Enthusiast</strong>
+                        </div>
                     </div>
-
+                    <div class="objective">
+                        <strong>Career objective</strong>
+                        <p>To develop intelligent, practical solutions using Artificial Intelligence, Machine Learning, Deep Learning and Data Analytics.</p>
+                    </div>
+                    <dl class="facts">
+                        <div><dt>Date of birth</dt><dd><time id="birthday" datetime="2005-01-13">13 January 2005</time></dd></div>
+                        <div hidden><dt>Age</dt><dd id="age"></dd></div>
+                        <div><dt>Languages</dt><dd>Bengali, English, Hindi</dd></div>
+                        <div><dt>Location</dt><dd>Kharikar, West Midnapore, West Bengal, India</dd></div>
+                    </dl>
+                    <div class="profile-links">
+                        <a href="https://www.linkedin.com/in/prakash-dehuri-6517a03a9/" target="_blank" rel="noopener noreferrer"><svg class="tech-icon" aria-hidden="true"><use href="#ico-in"/></svg> LinkedIn <span aria-hidden="true">↗</span></a>
+                        <a href="https://github.com/prakash-dehuri" target="_blank" rel="noopener noreferrer"><svg class="tech-icon" aria-hidden="true"><use href="#ico-git"/></svg> GitHub <span aria-hidden="true">↗</span></a>
+                    </div>
                 </div>
-
 
                 <!-- =====================================
                      08. ANIME DIGITAL IDENTITY
@@ -474,8 +458,41 @@
 
             </div>
 
+            <h3 class="interest-heading">Hobbies &amp; interests</h3>
+            <ul class="interests">
+                <li class="glass" data-tilt><svg class="tech-icon" aria-hidden="true"><use href="#ico-game"/></svg>Gaming</li>
+                <li class="glass" data-tilt><svg class="tech-icon" aria-hidden="true"><use href="#ico-data"/></svg>Data Analytics</li>
+                <li class="glass" data-tilt><svg class="tech-icon" aria-hidden="true"><use href="#ico-ai"/></svg>Artificial Intelligence</li>
+                <li class="glass" data-tilt><svg class="tech-icon" aria-hidden="true"><use href="#ico-ml"/></svg>Machine Learning</li>
+            </ul>
         </section>
 
+        <section class="section" id="academics">
+            <p class="eyebrow">02 / EDUCATION</p>
+            <h2>Academic <span>journey.</span></h2>
+            <div class="academic-grid">
+                <div class="degree glass" data-tilt>
+                    <span class="session">Academic session · 2023–2027</span>
+                    <h3>Bachelor of Computer Application (BCA)</h3>
+                    <div>Midnapore City College</div>
+                    <div>Vidyasagar University</div>
+                </div>
+                <div class="timeline">
+                    <details>
+                        <summary><span>2023</span>Session begins</summary>
+                        <div>I started my BCA at Midnapore City College.</div>
+                    </details>
+                    <details open>
+                        <summary><span>In progress</span>Areas of interest</summary>
+                        <div>I'm exploring machine learning and data analytics through <a href="#projects">my projects ↗</a>.</div>
+                    </details>
+                    <details>
+                        <summary><span>2027</span>Expected session end</summary>
+                        <div>My BCA session at Vidyasagar University is scheduled to end in 2027.</div>
+                    </details>
+                </div>
+            </div>
+        </section>
 
         <!-- =====================================
              09. TECHNICAL SKILLS
@@ -483,115 +500,82 @@
 
         <section class="section skills" id="skills">
 
-            <p class="eyebrow">
-
-                02 / TECHNICAL SKILLS
-
-            </p>
-
-            <h2>
-
-                My Technology <span>Stack.</span>
-
-            </h2>
-
-
-            <div class="skills-grid">
-
-
-                <article class="skill-card">
-
-                    <span>01</span>
-
-                    <h3>Python</h3>
-
-                    <p>
-
-                        Programming & Data Processing
-
-                    </p>
-
-                </article>
-
-
-                <article class="skill-card">
-
-                    <span>02</span>
-
-                    <h3>Machine Learning</h3>
-
-                    <p>
-
-                        Predictive Models & Algorithms
-
-                    </p>
-
-                </article>
-
-
-                <article class="skill-card">
-
-                    <span>03</span>
-
-                    <h3>Deep Learning</h3>
-
-                    <p>
-
-                        Exploring Neural Networks
-
-                    </p>
-
-                </article>
-
-
-                <article class="skill-card">
-
-                    <span>04</span>
-
-                    <h3>Data Analytics</h3>
-
-                    <p>
-
-                        Data Analysis & Visualization
-
-                    </p>
-
-                </article>
-
-
-                <article class="skill-card">
-
-                    <span>05</span>
-
-                    <h3>Web Development</h3>
-
-                    <p>
-
-                        HTML, CSS & JavaScript
-
-                    </p>
-
-                </article>
-
-
-                <article class="skill-card">
-
-                    <span>06</span>
-
-                    <h3>Cloud & Database</h3>
-
-                    <p>
-
-                        Cloud Computing & DBMS
-
-                    </p>
-
-                </article>
-
+            <p class="eyebrow">03 / TECHNICAL SKILLS</p>
+            <h2>AI engineering <span>skills.</span></h2>
+            <div class="network-panel glass">
+                <div class="skill-network" role="group" aria-label="Select a technology to filter the dashboard">
+                    <svg class="synapses" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M500 200 Q350 200 165 50"/>
+                        <path d="M500 200 Q350 200 165 150"/>
+                        <path d="M500 200 Q350 200 165 250"/>
+                        <path d="M500 200 Q350 200 165 350"/>
+                        <path d="M500 200 Q650 200 835 50"/>
+                        <path d="M500 200 Q650 200 835 150"/>
+                        <path d="M500 200 Q650 200 835 250"/>
+                        <path d="M500 200 Q650 200 835 350"/>
+                    </svg>
+                    <div class="skill-orb" aria-hidden="true"></div>
+                    <button type="button" class="skill-node" data-node="ai" aria-label="Artificial Intelligence" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ai"/></svg>AI</button>
+                    <button type="button" class="skill-node" data-node="ml" aria-label="Machine Learning" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ml"/></svg>ML</button>
+                    <button type="button" class="skill-node" data-node="deep" aria-label="Deep Learning" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-deep"/></svg>Deep learning</button>
+                    <button type="button" class="skill-node" data-node="auto" aria-label="AI Automation" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-auto"/></svg>Automation</button>
+                    <button type="button" class="skill-node" data-node="data" aria-label="Data Analytics" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-data"/></svg>Analytics</button>
+                    <button type="button" class="skill-node" data-node="db" aria-label="SQL and DBMS" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-db"/></svg>SQL</button>
+                    <button type="button" class="skill-node" data-node="code" aria-label="Python and C Programming" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-code"/></svg>Python / C</button>
+                    <button type="button" class="skill-node" data-node="web" aria-label="Web Development" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-web"/></svg>Web</button>
+                </div>
             </div>
-
+            <div class="filters" role="group" aria-label="Filter skills" hidden>
+                <button type="button" aria-pressed="true" data-filter="all">All</button>
+                <button type="button" aria-pressed="false" data-filter="ai">AI &amp; ML</button>
+                <button type="button" aria-pressed="false" data-filter="data">Data</button>
+                <button type="button" aria-pressed="false" data-filter="programming">Programming</button>
+                <button type="button" aria-pressed="false" data-filter="automation">Automation</button>
+            </div>
+            <output aria-live="polite" data-label="skills"></output>
+            <div class="skills-grid">
+                <article class="skill-card" data-item="ai" data-skill="ai" data-tilt>
+                    <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ai"/></svg><span>01</span></div>
+                    <h3>Artificial Intelligence</h3>
+                    <p>Intelligent systems and practical applications</p>
+                </article>
+                <article class="skill-card" data-item="ai" data-skill="ml" data-tilt>
+                    <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ml"/></svg><span>02</span></div>
+                    <h3>Machine Learning</h3>
+                    <p>Predictive models and algorithms</p>
+                </article>
+                <article class="skill-card" data-item="ai" data-skill="deep" data-tilt>
+                    <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-deep"/></svg><span>03</span></div>
+                    <h3>Deep Learning</h3>
+                    <p>Exploring neural networks</p>
+                </article>
+                <article class="skill-card" data-item="automation" data-skill="auto" data-tilt>
+                    <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-auto"/></svg><span>04</span></div>
+                    <h3>AI Automation</h3>
+                    <p>Intelligent workflows and automation</p>
+                </article>
+                <article class="skill-card" data-item="data" data-skill="data" data-tilt>
+                    <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-data"/></svg><span>05</span></div>
+                    <h3>Data Analytics</h3>
+                    <p>Data analysis and visualization</p>
+                </article>
+                <article class="skill-card" data-item="data" data-skill="db" data-tilt>
+                    <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-db"/></svg><span>06</span></div>
+                    <h3>Cloud &amp; Database</h3>
+                    <p>SQL, DBMS and cloud computing</p>
+                </article>
+                <article class="skill-card" data-item="programming" data-skill="code" data-tilt>
+                    <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-code"/></svg><span>07</span></div>
+                    <h3>Python and C Programming</h3>
+                    <p>Programming and data processing</p>
+                </article>
+                <article class="skill-card" data-item="programming" data-skill="web" data-tilt>
+                    <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-web"/></svg><span>08</span></div>
+                    <h3>Web Development</h3>
+                    <p>HTML, CSS and JavaScript</p>
+                </article>
+            </div>
         </section>
-
 
         <!-- =====================================
              10. AGENTIC AI SYSTEM
@@ -601,7 +585,7 @@
 
             <p class="eyebrow">
 
-                03 / AGENTIC SYSTEM
+                04 / AGENTIC SYSTEM
 
             </p>
 
@@ -753,102 +737,51 @@
 
         <section class="section projects" id="projects">
 
-            <p class="eyebrow">
-
-                04 / SELECTED WORK
-
-            </p>
-
-            <h2>
-
-                Ideas into <span>real projects.</span>
-
-            </h2>
-
-
-            <div class="project-grid">
-
-
-                <!-- PROJECT 01 -->
-
-                <article class="project-card">
-
-                    <span>
-
-                        01 / AI & DATA ANALYTICS
-
-                    </span>
-
-                    <h3>
-
-                        Hidden Inflation Tracker
-
-                    </h3>
-
-                    <p>
-
-                        AI-based personal inflation analysis using
-                        household product prices, CPI comparison,
-                        anomaly detection and future price prediction.
-
-                    </p>
-
-                    <div class="project-tags">
-
-                        <span>Python</span>
-
-                        <span>Flask</span>
-
-                        <span>Pandas</span>
-
-                        <span>Scikit-learn</span>
-
-                        <span>SQLite</span>
-
-                    </div>
-
-                </article>
-
-
-                <!-- PROJECT 02 -->
-
-                <article class="project-card">
-
-                    <span>
-
-                        02 / AI & CAREER TECHNOLOGY
-
-                    </span>
-
-                    <h3>
-
-                        SkillBridge AI
-
-                    </h3>
-
-                    <p>
-
-                        Intelligent skill mapping, career guidance,
-                        internship discovery and placement opportunities.
-
-                    </p>
-
-                    <div class="project-tags">
-
-                        <span>AI</span>
-
-                        <span>Skill Mapping</span>
-
-                        <span>Automation</span>
-
-                    </div>
-
-                </article>
-
+            <p class="eyebrow">05 / SELECTED WORK</p>
+            <h2>Project <span>showcase.</span></h2>
+            <div class="filters" role="group" aria-label="Filter projects" hidden>
+                <button type="button" aria-pressed="true" data-filter="all">All</button>
+                <button type="button" aria-pressed="false" data-filter="career">Career technology</button>
+                <button type="button" aria-pressed="false" data-filter="data">Data analytics</button>
             </div>
-
+            <output aria-live="polite" data-label="projects"></output>
+            <div class="project-grid">
+                <article class="project-card" data-item="career" data-tilt>
+                    <figure class="project-art">
+                        <img src="./assets/bridge-concept.svg" width="640" height="300" loading="lazy" alt="">
+                        <figcaption>Concept illustration</figcaption>
+                    </figure>
+                    <span>AI &amp; Career Technology</span>
+                    <h3>SkillBridge AI</h3>
+                    <p>Intelligent skill mapping, career guidance, internship discovery and placement opportunities.</p>
+                    <div class="project-tags"><span>AI</span><span>Skill Mapping</span><span>Automation</span></div>
+                    <button class="inspect" hidden type="button" aria-haspopup="dialog" aria-label="View SkillBridge AI details">View project <span>↗</span></button>
+                    <template>
+                        <h3>Problem</h3><p>How can students connect their existing skills with career options and opportunities?</p>
+                        <h3>Solution</h3><p>Map skills to potential career paths and guide students toward relevant internships and placements.</p>
+                        <h3>How it would work</h3>
+                        <ol class="flow"><li>Skill mapping</li><li>Career guidance</li><li>Internship and placement discovery</li></ol>
+                    </template>
+                </article>
+                <article class="project-card" data-item="data" data-tilt>
+                    <figure class="project-art">
+                        <img src="./assets/inflation-concept.svg" width="640" height="300" loading="lazy" alt="">
+                        <figcaption>Concept illustration</figcaption>
+                    </figure>
+                    <span>AI &amp; Data Analytics</span>
+                    <h3>Hidden Inflation Tracker</h3>
+                    <p>AI-based personal inflation analysis using household product prices, CPI comparison, anomaly detection and future price prediction.</p>
+                    <div class="project-tags"><span>Python</span><span>Flask</span><span>Pandas</span><span>Scikit-learn</span><span>SQLite</span></div>
+                    <button class="inspect" hidden type="button" aria-haspopup="dialog" aria-label="View Hidden Inflation Tracker details">View project <span>↗</span></button>
+                    <template>
+                        <h3>Problem</h3><p>How do changes in a household’s shopping costs compare with the broader consumer price index?</p>
+                        <h3>Solution</h3><p>Analyze personal inflation from household product prices, compare it with CPI and look for unusual changes and future price trends.</p>
+                        <h3>How it would work</h3>
+                        <ol class="flow"><li>Household prices</li><li>CPI comparison & anomaly detection</li><li>Personal inflation & price prediction</li></ol>
+                    </template>
+                </article>
+            </div>
         </section>
-
 
         <!-- =====================================
              12. EXPERIENCE
@@ -857,7 +790,7 @@
         <section class="section experience"
                  id="experience">
 
-            <p class="eyebrow">05 / EXPERIENCE &amp; TRAINING</p>
+            <p class="eyebrow">06 / EXPERIENCE &amp; TRAINING</p>
             <h2>Certificates &amp; <span>programs.</span></h2>
             <div class="totals">
                 <span><b data-count="internship">1</b> Internship program</span>
@@ -870,7 +803,7 @@
                 <button type="button" aria-pressed="false" data-filter="training">Training</button>
                 <button type="button" aria-pressed="false" data-filter="job">Job Simulation</button>
             </div>
-            <output aria-live="polite"></output>
+            <output aria-live="polite" data-label="certificates"></output>
             <div class="credential-grid">
                 <article class="credential glass" data-item="internship" data-tilt>
                     <div class="card-meta"><span>Internship program</span></div>
@@ -913,7 +846,6 @@
             </div>
         </section>
 
-
         <!-- =====================================
              13. CONTACT
         ====================================== -->
@@ -922,7 +854,7 @@
 
             <p class="eyebrow">
 
-                06 / LET'S CONNECT
+                07 / LET'S CONNECT
 
             </p>
 

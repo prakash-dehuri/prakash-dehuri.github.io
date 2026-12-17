@@ -3,6 +3,13 @@ import { readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { build } from "vite";
 import { resolve, dirname } from "node:path";
+import { ageInIndia } from "../identity.mjs";
+
+test("age changes at midnight on the birthday in India", () => {
+    assert.equal(ageInIndia("2005-01-13", new Date("2027-01-12T18:29:59Z")), 21);
+    assert.equal(ageInIndia("2005-01-13", new Date("2027-01-12T18:30:00Z")), 22);
+    assert.equal(ageInIndia("2005-01-13", new Date("2028-01-01T12:00:00Z")), 22);
+});
 
 const html = readFileSync("index.html", "utf8");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
@@ -23,7 +30,7 @@ test("local page resources exist and the portrait has alternative text", () => {
 });
 
 test("local stylesheet URLs resolve to nonempty assets", () => {
-    for (const sheet of ["assistant.css", "style.css"]) {
+    for (const sheet of ["assistant.css", "style.css", "identity.css", "gallery.css"]) {
         const css = readFileSync(sheet, "utf8");
         for (const [, url] of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
             if (/^(?:https?:|data:|\/\/|#)/.test(url)) continue;

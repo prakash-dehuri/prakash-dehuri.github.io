@@ -1,7 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
 const production = process.env.PORTFOLIO_PREVIEW === "1";
-const baseURL = production ? "http://127.0.0.1:4173" : "http://localhost:5173";
+// Use IPv6 loopback when the Windows IPv4 ephemeral port pool is exhausted.
+const ipv6 = production && process.env.PORTFOLIO_IPV6 === "1";
+const previewHost = ipv6 ? "::1" : "127.0.0.1";
+const baseURL = production ? `http://${ipv6 ? "[::1]" : previewHost}:4173` : "http://localhost:5173";
 export default defineConfig({
     testDir: "./tests",
     testMatch: "browser.spec.mjs",
@@ -20,7 +23,7 @@ export default defineConfig({
         launchOptions: { args: ["--enable-unsafe-swiftshader"] }
     },
     webServer: {
-        command: production ? "vite preview --host 127.0.0.1 --port 4173 --strictPort" : "vite --port 5173 --strictPort",
+        command: production ? `vite preview --host ${previewHost} --port 4173 --strictPort` : "vite --port 5173 --strictPort",
         url: baseURL,
         reuseExistingServer: true
     },
