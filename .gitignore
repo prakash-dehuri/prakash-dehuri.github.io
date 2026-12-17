@@ -16,3 +16,7 @@ playwright-report/
 blob-report/
 playwright/.auth/
 *.log
+*.[pP][dD][fF]
+private/
+tmp/pdfs/
+output/pdf/

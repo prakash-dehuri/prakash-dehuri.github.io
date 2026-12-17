@@ -1,0 +1,105 @@
+.experience { background: radial-gradient(ellipse at 0 20%, #78001d29, transparent 62%); }
+.experience .totals, .experience .filters:not([hidden]), .dialog-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.experience .totals { gap: 12px 32px; margin-bottom: 28px; color: #d2c6cb; }
+.totals b { font-size: 1.7rem; color: #ff4966; margin-right: 6px; vertical-align: middle; }
+.experience button, #portfolio-detail button {
+    background: #180f14;
+    border: 1px solid #ffffff30;
+    border-radius: 30px;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+    padding: 10px 16px;
+    min-height: 44px;
+}
+.experience button:hover, #portfolio-detail button:hover { border-color: #ff536c; }
+.experience [aria-pressed=true] { background: #c60730; box-shadow: 0 4px 24px #ff002938; }
+.experience output { position: absolute; clip-path: inset(50%); }
+.credential-grid {
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 18px;
+    counter-reset: card;
+}
+.credential:not([hidden]) {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    padding: clamp(18px, 2.2vw, 36px);
+    border-radius: 22px;
+    background: linear-gradient(135deg, #290c15d9, #0c0b10ed 64%);
+    backdrop-filter: blur(14px);
+    position: relative;
+    overflow-wrap: anywhere;
+    counter-increment: card;
+}
+.credential:not([data-item=job]) { grid-column: span 3; }
+.credential::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(120deg, #ff244a, #ffffff15 30%, #ffc4df, #8684ff, #ff184a 70%, #ffffff18);
+    background-size: 230% 100%;
+    background-position: var(--shine, 12%) center;
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+.credential:hover { box-shadow: 0 16px 52px #a300252e; }
+.credential .card-meta {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .74rem;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #ff7189;
+}
+.credential .card-meta::after { content: counter(card, decimal-leading-zero); font: 700 1.6rem Syne, sans-serif; color: #ffffff66; }
+.credential .issuer { margin-top: 12px; }
+.credential h3 { font-size: clamp(1.3rem, 1.8vw, 1.85rem); line-height: 1.22; text-wrap: balance; }
+.credential p, .credential .issued, #detail-content { line-height: 1.6; color: #c9c2ca; }
+.credential .issued { padding-bottom: 8px; font-size: .91rem; }
+.credential .inspect { margin-top: auto; background: transparent; border: 0; padding-left: 0; color: #ff738a; }
+.credential .inspect span { margin-left: 8px; }
+body:has(#portfolio-detail[open]) { overflow: hidden; }
+#portfolio-detail {
+    margin: auto;
+    width: min(92vw, 760px);
+    max-height: 90dvh;
+    border: 1px solid #ff506d80;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #300c16, #0f0d12 60%);
+    color: white;
+}
+#portfolio-detail[open] { display: flex; flex-direction: column; }
+#portfolio-detail::backdrop { background: #050308dc; backdrop-filter: blur(6px); }
+#portfolio-detail:is(.expanded,:fullscreen) { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; }
+.dialog-bar { padding: 14px; border-bottom: 1px solid #ffffff20; }
+#detail-type { margin-right: auto; color: #ff8092; }
+#portfolio-detail button { width: 44px; padding: 0; font-size: 1.3rem; }
+#portfolio-detail button:disabled { opacity: .45; }
+.detail-body { overflow: auto; padding: clamp(18px, 5vw, 54px); font-size: calc(1rem * var(--zoom)); overflow-wrap: anywhere; }
+#detail-title { font-size: 1.55em; }
+#detail-content div { margin-top: .8em; }
+#detail-content img { display: block; width: calc(100% * var(--zoom)); max-width: none; margin-top: 1em; }
+@media (max-width: 960px) {
+    .credential:not([hidden]) { grid-column: span 3; }
+}
+@media (max-width: 680px) {
+    .credential-grid { grid-template-columns: 1fr; }
+    .credential:not([hidden]) { grid-column: auto; }
+    .experience .filters button { font-size: .87rem; padding: 8px 12px; }
+    #detail-type { width: 100%; }
+}

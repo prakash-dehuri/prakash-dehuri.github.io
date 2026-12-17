@@ -42,6 +42,7 @@
     <title>Prakash Dehuri | Futuristic AI Portfolio</title>
 
     <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./gallery.css">
 
 </head>
 
@@ -99,6 +100,7 @@
 
             <a href="#projects">Projects</a>
 
+            <a href="#experience">Certificates</a>
             <a href="#contact">Contact</a>
 
         </nav>
@@ -855,43 +857,60 @@
         <section class="section experience"
                  id="experience">
 
-            <p class="eyebrow">
-
-                05 / EXPERIENCE
-
-            </p>
-
-            <h2>
-
-                Learning beyond
-
-                <span>the classroom.</span>
-
-            </h2>
-
-
-            <article class="experience-card">
-
-                <span class="experience-date">
-
-                    JUNE 2026
-
-                </span>
-
-                <h3>
-
-                    Deloitte Data Analytics Job Simulation
-
-                </h3>
-
-                <p>
-
-                    Forage — Virtual Job Simulation
-
-                </p>
-
-            </article>
-
+            <p class="eyebrow">05 / EXPERIENCE &amp; TRAINING</p>
+            <h2>Certificates &amp; <span>programs.</span></h2>
+            <div class="totals">
+                <span><b data-count="internship">1</b> Internship program</span>
+                <span><b data-count="training">1</b> Training program</span>
+                <span><b data-count="job">3</b> Job simulations</span>
+            </div>
+            <div class="filters" role="group" aria-label="Filter certificates" hidden>
+                <button type="button" aria-pressed="true" data-filter="all">All</button>
+                <button type="button" aria-pressed="false" data-filter="internship">Internship</button>
+                <button type="button" aria-pressed="false" data-filter="training">Training</button>
+                <button type="button" aria-pressed="false" data-filter="job">Job Simulation</button>
+            </div>
+            <output aria-live="polite"></output>
+            <div class="credential-grid">
+                <article class="credential glass" data-item="internship" data-tilt>
+                    <div class="card-meta"><span>Internship program</span></div>
+                    <strong class="issuer">IBM SkillsBuild · AICTE · BharatCares</strong>
+                    <h3>IBM SkillsBuild Data Analytics with AI Internship Program</h3>
+                    <div class="issued">17 August 2026 – 30 September 2026 · 6 weeks</div>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View IBM SkillsBuild · AICTE · BharatCares IBM SkillsBuild Data Analytics with AI Internship Program summary">View summary <span>↗</span></button>
+                </article>
+                <article class="credential glass" data-item="training" data-tilt>
+                    <div class="card-meta"><span>Training</span></div>
+                    <strong class="issuer">IBM SkillsBuild · CSRBOX</strong>
+                    <h3>Agentic AI: From Learner to Builder – Become an AI Agent Architect</h3>
+                    <div class="issued">4 weeks</div>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View IBM SkillsBuild · CSRBOX Agentic AI: From Learner to Builder – Become an AI Agent Architect summary">View summary <span>↗</span></button>
+                </article>
+                <article class="credential glass" data-item="job" data-tilt>
+                    <div class="card-meta"><span>Virtual job simulation</span></div>
+                    <strong class="issuer">TATA · Forage</strong>
+                    <h3>GenAI Powered Data Analytics Job Simulation</h3>
+                    <div class="issued">24 June 2026</div>
+                    <p>Exploratory Data Analysis, Risk Profiling, AI-based Delinquency Prediction, Data Storytelling and AI-driven Collections Strategy</p>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View TATA · Forage GenAI Powered Data Analytics Job Simulation summary">View summary <span>↗</span></button>
+                </article>
+                <article class="credential glass" data-item="job" data-tilt>
+                    <div class="card-meta"><span>Virtual job simulation</span></div>
+                    <strong class="issuer">Deloitte · Forage</strong>
+                    <h3>Data Analytics Job Simulation</h3>
+                    <div class="issued">24 June 2026</div>
+                    <p>Data Analysis and Forensic Technology</p>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View Deloitte · Forage Data Analytics Job Simulation summary">View summary <span>↗</span></button>
+                </article>
+                <article class="credential glass" data-item="job" data-tilt>
+                    <div class="card-meta"><span>Virtual job simulation</span></div>
+                    <strong class="issuer">Deloitte · Forage</strong>
+                    <h3>Cyber Job Simulation</h3>
+                    <div class="issued">24 June 2026</div>
+                    <p>Cyber Security</p>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View Deloitte · Forage Cyber Job Simulation summary">View summary <span>↗</span></button>
+                </article>
+            </div>
         </section>
 
 
@@ -946,6 +965,20 @@
         </section>
 
     </main>
+
+    <dialog id="portfolio-detail" aria-labelledby="detail-title">
+        <div class="dialog-bar">
+            <span id="detail-type"></span>
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="expand-detail" aria-label="Toggle fullscreen">⛶</button>
+            <button type="button" id="close-detail" aria-label="Close details" autofocus>×</button>
+        </div>
+        <div class="detail-body" tabindex="0">
+            <h2 id="detail-title"></h2>
+            <div id="detail-content"></div>
+        </div>
+    </dialog>
 
 
     <!-- =====================================

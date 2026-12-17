@@ -229,6 +229,35 @@ test("Energy Core shares WebGL, rotates on input and pauses out of view", async 
     await original.dispose();
 });
 
+test("certificate filters, accessible summary, zoom and fullscreen", async ({ page }) => {
+    const cards = page.locator(".credential:visible");
+    await expect(cards).toHaveCount(5);
+    for (const [key, count] of [["internship", 1], ["job", 3], ["training", 1], ["all", 5]]) {
+        const filter = page.locator(`#experience [data-filter="${key}"]`);
+        await filter.click();
+        await expect(filter).toHaveAttribute("aria-pressed", "true");
+        await expect(cards).toHaveCount(count);
+        if (key === "training") await expect(cards).not.toContainText(/20\d\d/);
+    }
+    await expect(page.locator("#experience [data-count]")).toHaveText(["1", "1", "3"]);
+    const trigger = cards.last().getByRole("button");
+    await trigger.click();
+    const dialog = page.locator("#portfolio-detail");
+    await expect(dialog).toContainText("Cyber Security");
+    const size = () => dialog.locator("h2").evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    const initial = await size();
+    await dialog.locator("#zoom-in").click();
+    expect(await size()).toBeGreaterThan(initial);
+    await dialog.locator("#zoom-out").click();
+    expect(await size()).toBe(initial);
+    await dialog.locator("#expand-detail").click();
+    await expect(page.locator("#portfolio-detail:is(.expanded,:fullscreen)")).toBeVisible();
+    await dialog.locator("#expand-detail").click();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+});
+
 test("responsive layout, navigation and buttons", async ({ page }) => {
     const menu = page.locator("#menuBtn");
     for (const link of await page.locator("#navLinks a").all()) {
