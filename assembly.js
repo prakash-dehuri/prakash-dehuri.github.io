@@ -2,10 +2,12 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { decode, splitText } from "./text-motion.js";
 import "./assembly.css";
+import "./connections.css";
 
 const find = s => document.querySelector(s);
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const types = [
+    ["social", ".social-link"],
     ["scene", ".background-grid,.anime-background,#neural-background,.orbit,.ai-scanner"],
     ["frame", "article,figure,.glass,.card,.hero-visual,.timeline>*,.facts>div,.energy-core,.project-tags,.profile-status"],
     ["scan", "img,picture,video"],
@@ -16,9 +18,28 @@ const types = [
 const selector = types.map(([,s]) => s).join(",");
 const excluded = "dialog,form,[aria-live],[role=status],[data-text-reveal=off],template,#assembly,[contenteditable]";
 const stages = {about:"Personal identity", academics:"Academic timeline", skills:"Skill network",
-    projects:"Project modules", agents:"Agent core", experience:"Certificates", resume:"Résumé", contact:"Contact"};
+    projects:"Project modules", agents:"Agent core", experience:"Certificates", resume:"Résumé", connections:"Digital connections", contact:"Contact"};
+
+function magneticIcons() {
+    const fine = matchMedia("(hover:hover) and (pointer:fine)");
+    document.addEventListener("pointermove", event => {
+        if (motion.matches || !fine.matches || event.pointerType !== "mouse") return;
+        const link = event.target.closest(".social-link");
+        const mark = link?.querySelector(".social-mark");
+        if (!mark) return;
+        const rect = link.getBoundingClientRect();
+        const x = (event.clientX-rect.left)/rect.width-.5;
+        const y = (event.clientY-rect.top)/rect.height-.5;
+        mark.style.translate = `${x*14}px ${y*14}px`;
+    }, {passive:true});
+    document.addEventListener("pointerout", event => {
+        const link = event.target.closest(".social-link");
+        if (link && !link.contains(event.relatedTarget)) link.querySelector(".social-mark")?.style.removeProperty("translate");
+    });
+}
 
 export function setupAssembly(ready) {
+    magneticIcons();
     const dock = find("#assembly"), terminal = find("#terminal");
     const replay = find("#replay"), skip = find("#skipBuild");
     const live = new Set(), triggers = new Set();
@@ -41,7 +62,7 @@ export function setupAssembly(ready) {
         if (!root.isConnected || motion.matches || skip.hidden) return;
         const name = hero ? "Initializing portfolio" : stages[root.closest("section")?.id] || root.localName;
         const nodes = [root, ...root.querySelectorAll(selector)].filter(el =>
-            el.matches(selector) && !seen.has(el) && !el.closest(excluded) &&
+            el.matches(selector) && !el.matches(".social-mark") && !seen.has(el) && !el.closest(excluded) &&
             (!hero || el.closest("header,#home,.background-grid")));
         if (!hero && !nodes.length) return;
         clearTimeout(hide);
@@ -101,6 +122,16 @@ export function setupAssembly(ready) {
                 else if (kind==="copy") start += el.id==="typingText"?1:.24;
             }
             times.set(el,start);
+            if (kind === "social") {
+                tl.fromTo(el,{transformPerspective:600,rotationY:-72},
+                    {rotationY:0,duration:.52,clearProps:"transform"},start);
+                const mark = el.querySelector(".social-mark");
+                if (mark) tl.fromTo(mark,
+                    {transformPerspective:450,rotationY:-105,rotationX:42,scale:.2,opacity:0},
+                    {rotationY:0,rotationX:0,scale:1,opacity:1,duration:.68,ease:"back.out(1.5)",clearProps:"transform,opacity"},
+                    start+.08);
+                if (el.closest(".connection-grid")) sparks(tl,el,start);
+            }
             const frame = kind==="frame", scan = kind==="scan";
             const vertical = scan || kind==="scene";
             const from = vertical ? "inset(0 0 100% 0)" : "inset(0 100% 0 0)";

@@ -4,6 +4,17 @@ import { test } from "node:test";
 import { build } from "vite";
 import { resolve, dirname } from "node:path";
 import { ageInIndia, averageSGPA } from "../identity.mjs";
+import { profiles, requestedProfile } from "../profiles.mjs";
+
+test("social commands resolve only configured platform names", () => {
+    for (const name of Object.keys(profiles)) {
+        assert.equal(requestedProfile("open my "+name.toLowerCase()+" account"),name);
+    }
+    for (const query of ["open my github.com", "open my X account now", "open https://example.org",
+        "open my constructor", "open my Facebook and Instagram", "open my instagram/javascript:alert(1)"]) {
+        assert.ok(!requestedProfile(query));
+    }
+});
 
 test("age changes at midnight on the birthday in India", () => {
     assert.equal(ageInIndia("2005-01-13", new Date("2027-01-12T18:29:59Z")), 21);

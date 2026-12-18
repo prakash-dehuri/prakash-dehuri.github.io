@@ -1,5 +1,6 @@
 import { gsap } from "gsap";
 import { decode } from "./text-motion.js";
+import { profiles, requestedProfile } from "./profiles.mjs";
 
 const el = id => document.getElementById(id);
 const panel = el("voice"), phase = el("phase"), mic = el("mic"), lang = el("language");
@@ -106,6 +107,7 @@ async function listen() {
 }
 
 const destinations = [
+    ["connections","(?:my )?social media(?: accounts)?|digital connections|social accounts"],
     ["home","home|top|শীর্ষ|ऊपर"],["about","about|personal information|profile|পরিচয়|परिचय"],
     ["academics","academics|education|শিক্ষা|शिक्षा"],["skills","skills|দক্ষতা|कौशल"],
     ["projects","projects?|প্রকল্প|परियोजना"],["agents","agents|এজেন্ট|एजेंट"],
@@ -114,6 +116,20 @@ const destinations = [
 ];
 function command(text) {
     const q = text.toLowerCase().replace(/[.!?।]+$/,"").trim();
+    const profile = requestedProfile(q);
+    if (profile) {
+        shutdown();
+        silence();
+        const url = profiles[profile];
+        const dialog = el("external-confirm");
+        const link = dialog.querySelector("a");
+        link.href = url;
+        link.textContent = "Open " + profile;
+        dialog.querySelector("p").textContent = url;
+        link.onclick = () => dialog.close();
+        dialog.showModal();
+        return true;
+    }
     if (/^(stop|stop speaking|stop playback|থামো|रुको)$/.test(q)) { silence(); return true; }
     if (/^(replay( ai)? build|আবার তৈরি করো|फिर बनाओ)$/.test(q)) {
         if (reduced.matches) line("Reduced motion is enabled.");

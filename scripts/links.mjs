@@ -1,13 +1,12 @@
 import { readFileSync } from "node:fs";
 
-// Only contact the two public profile URLs approved for this portfolio.
-// Internal anchors and assets are checked offline by validate.mjs.
-const profiles = new Set([
-    "https://github.com/prakash-dehuri",
-    "https://www.linkedin.com/in/prakash-dehuri-6517a03a9/"
-]);
-const html = readFileSync("index.html", "utf8");
+import { profiles as accounts } from "../profiles.mjs";
+const profiles = new Set(Object.values(accounts));
+const html = readFileSync("dist/index.html", "utf8");
 const links = new Set([...html.matchAll(/<a\b[^>]*\bhref=["'](https?:\/\/[^"']+)["']/gi)].map(match => match[1]));
+for (const url of profiles) {
+    if (!links.has(url)) throw Error("Profile missing from production HTML: " + url);
+}
 for (const link of links) {
     if (!profiles.has(link)) {
         console.warn("Unapproved external destination left unrequested. Review the portfolio links.");
@@ -16,13 +15,7 @@ for (const link of links) {
     }
     try {
         const options = { redirect: "manual", signal: AbortSignal.timeout(12000) };
-        let response = await fetch(link, options);
-        // LinkedIn canonicalizes its profile by removing the trailing slash.
-        const canonical = link.replace(/\/$/, "");
-        if (response.status === 301 && new URL(response.headers.get("location"), link).href === canonical) {
-            await response.body?.cancel();
-            response = await fetch(canonical, options);
-        }
+        const response = await fetch(link, options);
         await response.body?.cancel();
         const origin = new URL(link).hostname;
         if (response.ok) console.log(origin, response.status);

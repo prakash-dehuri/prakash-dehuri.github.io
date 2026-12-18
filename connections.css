@@ -1,0 +1,126 @@
+.social-row {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:6px;
+    max-width:100%;
+}
+#external-confirm {
+    width:min(390px,92vw); margin:auto; padding:24px; color:white;
+    border:1px solid #ff4061; border-radius:18px; background:#150b10;
+}
+#external-confirm::backdrop {background:#040309ca}
+#external-confirm p {margin:18px 0;overflow-wrap:anywhere;color:#ffc9d4}
+#external-confirm form {display:flex;gap:14px;flex-wrap:wrap}
+#external-confirm :is(button,a) {padding:12px 16px;color:white;cursor:pointer;font:inherit;border-radius:24px;background:#302329;border:1px solid #ffffff42}
+#external-confirm a {background:#b70931}
+.contact-buttons .social-row { justify-content:center; }
+.social-mark {
+    width:20px;
+    height:20px;
+    fill:currentColor;
+    flex:none;
+    transform-origin:center;
+    transition:translate .18s ease-out;
+}
+.social-row .social-link, .connection-grid .social-link {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#f7ecf0;
+    border:1px solid transparent;
+    background:linear-gradient(150deg,#210e16,#0c0a10) padding-box,
+        linear-gradient(125deg,#ff597a99,#fa1b421a 40%,#ff829448) border-box;
+    transition:color .2s,box-shadow .25s,border-color .25s;
+}
+.social-row .social-link {
+    width:44px;
+    height:44px;
+    border-radius:50%;
+}
+.hero-socials > a:last-child { margin-left:4px; }
+.social-link:is(:hover,:focus-visible) {
+    color:#ff8199;
+    border-color:#ff4768;
+    box-shadow:0 0 22px #fd123a40,inset 0 0 22px #ff174422;
+}
+.social-link:is(:hover,:focus-visible) .social-mark { filter:drop-shadow(0 0 7px #ff164c); }
+#connections { padding-block:clamp(54px,7vw,110px); }
+.social-link {scroll-margin-block:105px}
+.connection-grid {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:clamp(16px,2vw,36px);
+    position:relative;
+    isolation:isolate;
+}
+.connection-grid::before {
+    content:"";
+    position:absolute;
+    inset:50% 3% auto;
+    height:2px;
+    background:linear-gradient(90deg,#9e1232 30%,#ff2048 45%,white 50%,#ff2048 55%,#9e1232 70%) 0 0/20% 100%;
+    box-shadow:0 0 9px #ff123c;
+    animation:transmit 4s linear infinite;
+    z-index:-1;
+}
+@keyframes transmit { to {background-position:100% 0} }
+.connection-grid .social-link {
+    border-radius:18px;
+    flex-direction:column;
+    gap:20px;
+    min-height:clamp(168px,16vw,224px);
+    padding:36px 10px 18px;
+    font-weight:600;
+    font-size:clamp(15px,1.25vw,20px);
+    background:radial-gradient(ellipse at 50% 40%,#530d22,#130b11 62%,#09090e) padding-box,
+        linear-gradient(135deg,#ff7896,#a91f4244 36%,#62142d 70%,#ff305b) border-box;
+}
+.connection-grid small {
+    position:absolute;
+    inset:14px 16px auto auto;
+    font:11px monospace;
+    color:#ff95a9;
+    letter-spacing:2px;
+}
+.connection-grid .social-mark {
+    width:44px;
+    height:44px;
+    color:#ff5375;
+    filter:drop-shadow(0 0 14px #ff174456);
+}
+@media(max-width:760px) {
+    .connection-grid { grid-template-columns:1fr; gap:14px; }
+    .connection-grid::before {
+        inset:4% auto 4% 38px;
+        height:auto;
+        width:2px;
+        background:linear-gradient(#9e1232 30%,white 50%,#9e1232 70%) 0 0/100% 20%;
+        animation-name:transmit-down;
+    }
+    @keyframes transmit-down { to {background-position:0 100%} }
+    .connection-grid .social-link {
+        flex-direction:row;
+        justify-content:flex-start;
+        padding:18px 24px;
+        min-height:76px;
+        background:linear-gradient(105deg,#400c1b,#0d0a0e 60%) padding-box,
+            linear-gradient(120deg,#ff4768,#75132955 50%,#ff476888) border-box;
+    }
+    .connection-grid .social-mark { width:28px; height:28px; }
+    .connection-grid small { top:calc(50% - 6px); }
+    #connections h2 { font-size:min(30px,8vw); }
+    footer { padding-bottom:108px; }
+}
+@media(max-width:399px) {
+    .hero-socials.social-row {gap:3px}
+    .hero-socials > a:last-child {margin:0;font-size:0;gap:0;width:40px;justify-content:center}
+}
+@media(max-width:760px) and (max-height:730px) {
+    #connections {padding-block:44px}
+    #connections .eyebrow {margin-bottom:8px}
+    #connections h2 {margin-bottom:18px}
+    .connection-grid {gap:10px}
+    .connection-grid .social-link {min-height:56px;padding-block:12px}
+}

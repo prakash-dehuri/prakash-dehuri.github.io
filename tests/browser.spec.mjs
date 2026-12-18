@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { profiles } from "../profiles.mjs";
 
 const errors = new WeakMap();
 test.beforeEach(async ({ page, baseURL }) => {
@@ -41,6 +42,55 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 test.afterEach(async ({ page }) => {
     expect(errors.get(page)).toEqual([]);
+});
+
+test("Digital Connections and confirmed social commands", async ({page,context},info) => {
+    for (const group of [".hero-socials","#connections","#contact","footer"]) {
+        const links = page.locator(group+" .social-link");
+        await expect(links).toHaveCount(Object.keys(profiles).length);
+        expect(await links.evaluateAll(nodes => nodes.map(a => [
+            a.getAttribute("aria-label"),a.href,a.target,a.rel,a.querySelector("use").getAttribute("href")
+        ]))).toEqual(Object.entries(profiles).map(([name,url]) =>
+            [name,url,"_blank","noopener noreferrer","#social-"+name]));
+    }
+    await page.locator("#activate").click();
+    const input = page.locator("#ask input");
+    const prompt = page.locator("#external-confirm");
+    for (const [name,url] of Object.entries(profiles)) {
+        await input.fill("Open my "+name+(name==="X"?" account.":"."));
+        await input.press("Enter");
+        await expect(prompt).toBeVisible();
+        await expect(prompt.locator("button")).toBeFocused();
+        await expect(prompt.locator("a")).toHaveAttribute("href",url);
+        await expect(prompt.locator("a")).toHaveAttribute("rel","noopener noreferrer");
+        await page.keyboard.press("Enter");
+        await expect(prompt).toBeHidden();
+        expect(context.pages()).toHaveLength(1);
+    }
+    await input.fill("Open my GitHub.");
+    await input.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(prompt.locator("a")).toBeFocused();
+    // Exercise a real tab without contacting the public profile during CI.
+    await context.route(profiles.GitHub, route=>route.fulfill({body:"Profile",contentType:"text/html"}));
+    const opened = context.waitForEvent("page");
+    await page.keyboard.press("Enter");
+    const tab = await opened;
+    await expect(tab).toHaveURL(profiles.GitHub);
+    expect(await tab.evaluate(()=>window.opener)).toBeNull();
+    await tab.close();
+    await input.fill("Show my social media accounts.");
+    await input.press("Enter");
+    await expect(page.locator("#connections")).toBeInViewport();
+    await page.locator("#connections").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    await expect(page.locator("#connections h2 i")).toHaveCount(0);
+    await expect(page.locator(".connection-grid .social-mark").last()).toHaveCSS("opacity","1");
+    await expect(page.locator("#terminal")).toBeHidden();
+    expect(await page.locator(".connection-grid a").evaluateAll(links=>links.every(link=>{
+        const rect = link.getBoundingClientRect();
+        return link.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2));
+    }))).toBe(true);
+    await info.attach("Connections",{body:await page.locator("#connections").screenshot(),contentType:"image/png"});
 });
 
 test("landmarks, labels, keyboard access and focus", { tag: "@accessibility" }, async ({ page }) => {
