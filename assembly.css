@@ -1,0 +1,67 @@
+#assembly, #voice {
+    color:#faf7fa; font: 14px "Space Grotesk",sans-serif;
+    background:linear-gradient(125deg,#200911f5,#08080bf5 64%);
+    border:1px solid #ff456555; box-shadow:0 12px 42px #0008;
+    backdrop-filter:blur(16px);
+}
+#assembly {position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:16px;z-index:1090;border-radius:22px;padding:3px}
+#assembly button,#voice :is(button,select,input:not([type=checkbox])) {
+    background:#211a20;color:inherit;border:1px solid #ffffff29;border-radius:20px;
+    font:inherit;padding:8px 12px;min-height:38px;cursor:pointer
+}
+#assembly button {background:transparent;border-color:transparent;font-size:12px}
+#assembly #activate,#voice form button,#voice [aria-pressed=true] {background:#aa0c2d;font-weight:700}
+#assembly button:hover,#voice button:hover {border-color:#ff4665}
+#terminal {position:absolute;bottom:calc(100% + 8px);left:0;background:#0b080df5;border-left:2px solid #ff254e;
+    padding:10px 14px;width:224px;font:11px/1.7 monospace;letter-spacing:.06em;pointer-events:none}
+#terminal output {float:right}
+#terminal code {display:block;color:#ff899c}
+#terminal code:after {content:" ▌";animation:signal .5s steps(2) infinite}
+#terminal progress {display:block;width:100%;height:4px;accent-color:#ff234b}
+@keyframes signal {to {opacity:.2}}
+.spark {position:absolute;width:3px;height:3px;border-radius:50%;pointer-events:none;z-index:20;
+    background:white;box-shadow:0 0 6px 2px #ff1446,-7px 0 8px #ff1744;opacity:0}
+body:has(.spark) {overflow-x:clip}
+.wiring {outline:1px solid #ff627a;outline-offset:-2px;
+    background-image:linear-gradient(#ff315630 1px,transparent 1px),linear-gradient(90deg,#ff315630 1px,transparent 1px);
+    background-size:18px 18px;animation:solidify .7s both}
+@keyframes solidify {from {filter:brightness(2) saturate(0);box-shadow:inset 0 0 40px #ff1744} to {filter:none}}
+.profile-container:has(.wiring):after,#orb:after {content:"";position:absolute;inset:0;height:2px;
+    background:#fff;box-shadow:0 0 10px 4px #ff1744,0 -15px 38px 12px #ff174477;z-index:8;
+    animation:sweep .92s ease-out both;pointer-events:none}
+@keyframes sweep {to {top:100%}}
+.resume {padding:24px;line-height:1.7;border-radius:18px;margin-top:24px}
+.resume summary {cursor:pointer;color:#ff839a}
+.resume h3 {margin-top:18px}
+#voice {position:fixed;z-index:12000;inset:auto auto 16px 16px;margin:0;border-radius:24px;
+    width:min(430px,calc(100% - 32px));max-height:94dvh;padding:18px;overflow:auto}
+#voice[open] {display:flex;flex-direction:column;gap:10px}
+#voice.full {inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;padding-inline:max(14px,calc(50vw - 320px))}
+#voiceTitle {margin-right:auto;letter-spacing:.1em}
+#voice .controls,#ask {display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#voice label {font-size:12px;cursor:pointer;padding:5px 0}
+#voice small {color:#cdbfc4}
+#voice input {accent-color:#ff1744}
+#ask input {min-width:0;flex:1}
+#orb {position:relative;flex:none;width:min(21dvh,190px);aspect-ratio:1;margin:auto;border-radius:50%;overflow:hidden;
+    background:radial-gradient(circle,#ff879466,#f014391f 42%,transparent 70%);box-shadow:0 0 40px #ff17441f}
+#orb:before {content:"";position:absolute;inset:3%;border:2px dashed #ff3356;border-radius:50%;animation:spinAI 16s linear infinite}
+#orb:after {animation:sweep 3s linear infinite}
+@keyframes spinAI {to {transform:rotate(360deg)}}
+#orb canvas {width:100%;height:100%}
+#wave {width:100%;height:26px;flex:none}
+#phase {text-align:center;color:#ff8499;font:12px monospace;letter-spacing:.15em}
+#transcript {flex:1 0 110px;max-height:24dvh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}
+#transcript div {padding:6px 10px;background:#ffffff08;border-radius:10px;margin-bottom:6px}
+#transcript .question {color:#ff9cad;text-align:right}
+#voice.full #transcript {max-height:none}
+@media(max-width:560px){
+    #assembly {left:8px;max-width:calc(100vw - 142px);border-radius:16px;text-align:center}
+    #assembly button {padding:4px 6px;font-size:12px;min-height:40px}
+    #assembly:has(#terminal[hidden]) #skipBuild {display:none}
+    #assembly:has(#terminal[hidden]) {border-radius:24px}
+    #assembly:has(#terminal:not([hidden])) #replay {display:none}
+    #terminal {width:202px}
+    #voice {inset:auto 8px 8px;width:calc(100% - 16px);padding:12px}
+}
+@media(prefers-reduced-motion:reduce){#orb:before,#orb:after {animation:none}}

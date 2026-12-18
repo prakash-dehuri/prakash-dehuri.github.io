@@ -14,6 +14,7 @@ function initNeuralNetwork() {
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coreView = document.querySelector(".core-view");
+    const orb = document.querySelector("#orb");
     const panel = coreView.closest(".energy-core");
 
     // SCENE
@@ -27,7 +28,8 @@ function initNeuralNetwork() {
     camera.position.set(0, 3, 12);
 
     // RENDERER
-    const mobile = window.innerWidth < 768;
+    const compactScreen = window.matchMedia("(max-width: 767px)");
+    const mobile = compactScreen.matches;
     let renderer;
 
     try {
@@ -227,7 +229,7 @@ function initNeuralNetwork() {
     let lastFrame = 0;
 
     function render(delta) {
-        if (active === coreView) {
+        if (active === coreView || active === orb) {
             core.draw(renderer, delta);
         } else {
             heroTime += delta;
@@ -238,7 +240,9 @@ function initNeuralNetwork() {
     function animate(now) {
         frame = requestAnimationFrame(animate);
         const elapsed = now - lastFrame;
-        if (mobile && active === coreView && elapsed < 1000 / 30 - 1) return;
+        // Share the mobile frame budget between the hero and the Energy Core.
+        // Rotation and waves use elapsed time, so their speed stays the same.
+        if (compactScreen.matches && elapsed < 1000 / 30 - 1) return;
         lastFrame = now;
         render(Math.min(elapsed / 1000, .05));
     }
@@ -257,14 +261,20 @@ function initNeuralNetwork() {
         }
     }
 
+    let bufferWidth, bufferHeight, bufferRatio;
     function resize() {
         if (!active) return;
         const width = active.clientWidth;
         const height = active.clientHeight;
         if (!width || !height) return;
-        const ratio = Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.5);
-        renderer.setDrawingBufferSize(width, height, ratio);
-        if (active === coreView) {
+        const ratio = Math.min(window.devicePixelRatio, compactScreen.matches ? 1.25 : 1.5);
+        if (width !== bufferWidth || height !== bufferHeight || ratio !== bufferRatio) {
+            renderer.setDrawingBufferSize(width, height, ratio);
+            bufferWidth = width;
+            bufferHeight = height;
+            bufferRatio = ratio;
+        }
+        if (active === coreView || active === orb) {
             core.resize(width / height);
         } else {
             camera.aspect = width / height;
@@ -282,20 +292,20 @@ function initNeuralNetwork() {
             if (entry.isIntersecting) visibleViews.add(entry.target);
             else visibleViews.delete(entry.target);
         }
-        const next = visibleViews.has(coreView) ? coreView : visibleViews.has(container) ? container : null;
+        const next = visibleViews.has(orb) ? orb : visibleViews.has(coreView) ? coreView : visibleViews.has(container) ? container : null;
         if (next === active) return;
         active = next;
         if (!active) {
             syncRendering();
             return;
         }
-        if (active === coreView && !core) {
+        if ((active === coreView || active === orb) && !core) {
             core = createEnergyCore(panel, particleMaterial.map, mobile, motion.matches, syncRendering);
         }
         if (renderer.domElement.parentNode !== active) active.appendChild(renderer.domElement);
         resize();
     });
-    for (const view of [container, coreView]) {
+    for (const view of [container, coreView, orb]) {
         observer.observe(view);
         sizes.observe(view);
     }

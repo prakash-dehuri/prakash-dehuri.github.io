@@ -1,6 +1,8 @@
 name: Portfolio Pages
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -9,12 +11,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: portfolio-pages
+  group: portfolio-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.manifest.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,12 +32,22 @@ jobs:
       - run: npm run check
         env:
           PORTFOLIO_PREVIEW: "1"
+          VITE_PRAKASH_ENDPOINT: ${{ vars.VITE_PRAKASH_ENDPOINT }}
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: npm run check:links
+      - name: Record verified file hashes
+        id: manifest
+        run: |
+          digest=$(node scripts/release.mjs prepare "$GITHUB_SHA")
+          npm run validate:dist
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -46,3 +60,21 @@ jobs:
       - name: Publish verified portfolio
         id: publish
         uses: actions/deploy-pages@v4
+
+  live:
+    needs: [verify, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare public HTML and assets to the tested build
+        env:
+          RELEASE_DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          test -n "$RELEASE_DIGEST"
+          npm run verify:deploy -- "$GITHUB_SHA"

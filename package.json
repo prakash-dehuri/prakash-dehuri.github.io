@@ -1,12 +1,22 @@
 {
   "name": "prakash-agentic-portfolio",
   "version": "1.0.0",
-  "description": "",
+  "description": "Prakash Agentic AI Portfolio",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "vite build",
-    "test": "node --test tests/portfolio.test.mjs && playwright test",
-    "check": "node scripts/syntax.mjs && npm ls --all && npm run build && npm test"
+    "syntax": "node scripts/syntax.mjs",
+    "validate": "node scripts/validate.mjs",
+    "validate:dist": "node scripts/validate.mjs --dist",
+    "check:links": "node scripts/links.mjs",
+    "build": "vite build && npm run validate:dist",
+    "measure": "node scripts/performance.mjs",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test",
+    "test:responsive": "playwright test --grep @responsive",
+    "test:accessibility": "playwright test --grep @accessibility",
+    "test": "npm run test:unit && npm run test:browser",
+    "check": "npm run syntax && npm ls --all && npm run validate && npm run build && npm run measure && npm test",
+    "verify:deploy": "node scripts/release.mjs verify"
   },
   "keywords": [],
   "author": "",

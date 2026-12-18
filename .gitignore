@@ -5,6 +5,9 @@ test-results-outside/
 playwright-report/
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
 *.tgz
 *.zip
 *.tar.gz

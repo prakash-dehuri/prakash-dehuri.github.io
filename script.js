@@ -1,21 +1,22 @@
+import { setupAssembly } from "./assembly.js";
 
 import { gsap } from "gsap";
 import { setupGallery } from "./gallery.js";
 import { setupIdentity } from "./identity.mjs";
+import { setupTextReveals } from "./text-motion.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import { SplitText } from "gsap/SplitText";
-
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 
 // ========================================
 // 01. GLOBAL CONFIGURATION
 // ========================================
 
-const reduceMotion = window.matchMedia(
+const motionPreference = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
-).matches;
+);
+const reduceMotion = motionPreference.matches;
 
 const desktopPointer = window.matchMedia(
     "(hover: hover) and (pointer: fine)"
@@ -51,95 +52,15 @@ function initializePortfolio() {
             import("./neural.js").catch(error => console.warn("Neural background unavailable", error));
         });
         // A deep link to #agents may never pass through the hero.
-        document.querySelectorAll("#neural-background, .core-view")
+        document.querySelectorAll("#neural-background, .core-view, #orb")
             .forEach(view => observer.observe(view));
     }
 
-    if (reduceMotion) return;
-
-    const timeline = gsap.timeline({
-        defaults: {
-            duration: 0.9,
-            ease: "power3.out"
-        }
-    });
-
-    gsap.from(".anime-background", {
-        opacity: 0, duration: 1.8, ease: "sine.out", clearProps: "opacity"
-    });
-
-    timeline
-        .from(".navbar", {
-            y: -70,
-            opacity: 0
-        })
-
-        .from(".hero .eyebrow", {
-            y: 25,
-            opacity: 0
-        }, "-=0.5")
-
-        .from(".intro-label", {
-            y: 25,
-            opacity: 0
-        }, "-=0.6")
-
-        .from(SplitText.create(".given-name", { type: "chars", tag: "i" }).chars, {
-            yPercent: 65, rotationX: -85, transformOrigin: "50% 100%",
-            opacity: 0, stagger: .055, duration: .72
-        }, "-=0.5")
-        .from(".surname", { z: -100, y: 18, opacity: 0 }, "-=0.64")
-        .call(decode, [document.querySelector(".surname")], "-=0.52")
-
-        .from(".typing-text", {
-            y: 25,
-            opacity: 0
-        }, "-=0.5")
-
-        .from(SplitText.create(".hero-description", { type: "words", tag: "i" }).words, {
-            stagger: .024, duration: .48, clearProps: "transform,opacity",
-            y: 30,
-            opacity: 0
-        }, "-=0.5")
-
-        .from(".hero-buttons", {
-            y: 30,
-            opacity: 0
-        }, "-=0.5")
-
-        .from(".hero-socials", {
-            opacity: 0,
-            y: 15
-        }, "-=0.5")
-
-        .from(".hero-visual", {
-            scale: 0.75,
-            opacity: 0,
-            rotationY: -20,
-            onComplete: () => { profileReady = true; },
-            duration: 1.4
-        }, "-=1.1");
-
+    setupAssembly(() => { profileReady = true; });
 }
 
-if (document.readyState === "complete") {
+initializePortfolio();
 
-    initializePortfolio();
-
-} else {
-
-    window.addEventListener(
-        "load",
-        initializePortfolio,
-        { once: true }
-    );
-
-}
-
-setTimeout(initializePortfolio, 3000);
-
-
-// ========================================
 // 03. REAL-TIME TYPING ANIMATION
 // ========================================
 
@@ -147,31 +68,20 @@ const typingElement =
     document.getElementById("typingText");
 
 const roles = [
-
-    "AI & ML Enthusiast",
-
-    "Python Developer",
-
+    typingElement.textContent.trim(),
+    "Python Programming",
     "Deep Learning Explorer",
-
-    "AI Automation Enthusiast",
-
-    "Data Analytics Enthusiast",
-
-    "Future AI Engineer",
-
-    "Building Intelligent Systems"
-
+    "AI Automation",
+    "Data Analytics",
+    "AI Projects"
 ];
 
 let roleIndex = 0;
-let characterIndex = 0;
-let deleting = false;
+let characterIndex = roles[0].length;
+let deleting = true;
 let typingTimer;
 
 function typeAnimation() {
-
-    if (!typingElement) return;
 
     const currentRole = roles[roleIndex];
 
@@ -206,44 +116,30 @@ function typeAnimation() {
 
 }
 
-if (!reduceMotion && typingElement) {
-
-    const typingObserver = new IntersectionObserver(([entry]) => {
-        clearTimeout(typingTimer);
-        if (entry.isIntersecting) {
-            typingTimer = setTimeout(typeAnimation, characterIndex ? 100 : 1200);
-        }
-    });
-    typingObserver.observe(hero);
-
+let heroVisible = false;
+function updateTyping() {
+    clearTimeout(typingTimer);
+    if (motionPreference.matches) {
+        roleIndex = 0;
+        characterIndex = roles[0].length;
+        deleting = true;
+        typingElement.textContent = roles[0];
+    } else if (heroVisible && !document.hidden) {
+        typingTimer = setTimeout(typeAnimation, characterIndex === roles[0].length ? 1800 : 100);
+    }
 }
+
+new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting;
+    updateTyping();
+}).observe(hero);
+motionPreference.addEventListener("change", updateTyping);
+document.addEventListener("visibilitychange", updateTyping);
 
 
 // ========================================
 // 04. AI TEXT SCRAMBLE ANIMATION
 // ========================================
-
-function decode(element) {
-    if (element.classList.contains("decoding")) return;
-    const original = element.textContent.trim();
-    element.setAttribute("aria-label", original);
-    element.classList.add("decoding");
-    const glyphs = "01ABCDEF";
-    let step = 0;
-    const timer = setInterval(() => {
-        const cursor = Math.floor(step++ * original.length / 10);
-        if (cursor >= original.length) {
-            clearInterval(timer);
-            element.textContent = original;
-            element.classList.remove("decoding");
-            return;
-        }
-        element.textContent = [...original].map((c, i) =>
-            i >= cursor && i < cursor + 2 && /[a-z]/i.test(c)
-                ? glyphs[Math.floor(Math.random() * glyphs.length)] : c
-        ).join("");
-    }, 48);
-}
 
 if (!reduceMotion && desktopPointer) {
     const surname = document.querySelector(".surname");
@@ -445,7 +341,7 @@ if (
 // 07. HOLOGRAPHIC FLOATING CARDS
 // ========================================
 
-if (!reduceMotion) {
+gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
 
     gsap.utils.toArray(".floating-card")
 
@@ -469,45 +365,14 @@ if (!reduceMotion) {
 
         });
 
-}
+});
 
 
 // ========================================
 // 08. FUTURISTIC SCROLL REVEAL
 // ========================================
 
-if (!reduceMotion) {
-
-    const reveal = gsap.utils.toArray(".section :is(h2,h3,p), .agent-status, .contact-buttons, footer > *");
-    gsap.set(reveal, { opacity: 0 });
-    ScrollTrigger.batch(reveal, {
-        start: "top 96%",
-        once: true,
-        interval: .07,
-        onEnter: elements => elements.forEach((element, index) => {
-            gsap.set(element, { clearProps: "opacity" });
-            const delay = Math.min(index, 6) * .075;
-            if (element.matches(".agent-status")) {
-                gsap.delayedCall(delay, decode, [element]);
-                return;
-            }
-            const heading = element.matches("h2,h3");
-            const split = heading || element.matches("p")
-                ? SplitText.create(element, { type: "words", tag: "i" })
-                : null;
-            gsap.fromTo(split ? split.words : element,
-                { opacity: 0, y: heading ? 24 : 12, skewX: heading ? -9 : 0 },
-                {
-                    opacity: 1, y: 0, skewX: 0, delay,
-                    duration: .55, ease: "power3.out",
-                    stagger: split ? Math.min(.055, .55 / split.words.length) : 0,
-                    clearProps: "transform,opacity",
-                    onComplete: () => split?.revert()
-                }
-            );
-        })
-    });
-}
+setupTextReveals();
 
 // Avatar effects share the existing GSAP ticker. CSS handles the idle loops.
 const avatar = document.querySelector(".avatar");
@@ -744,6 +609,8 @@ const navLinks =
 
 function closeMenu() {
 
+    if (!navLinks?.classList.contains("open")) return;
+
     navLinks?.classList.remove("open");
 
     menuBtn?.setAttribute(
@@ -759,7 +626,7 @@ function closeMenu() {
 
 }
 
-menuBtn?.addEventListener("click", () => {
+menuBtn?.addEventListener("click", event => {
 
     if (!navLinks) return;
 
@@ -774,6 +641,9 @@ menuBtn?.addEventListener("click", () => {
     menuBtn.textContent =
         isOpen ? "✕" : "☰";
 
+    if (isOpen && event.detail === 0) {
+        navLinks.querySelector("a")?.focus();
+    }
 });
 
 navLinks?.querySelectorAll("a")
@@ -789,9 +659,10 @@ navLinks?.querySelectorAll("a")
 
 document.addEventListener("keydown", event => {
 
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && navLinks?.classList.contains("open")) {
 
         closeMenu();
+        menuBtn.focus();
 
     }
 
@@ -805,6 +676,10 @@ document.addEventListener("click", event => {
 
     }
 
+});
+
+document.addEventListener("focusin", event => {
+    if (!event.target.closest(".navbar")) closeMenu();
 });
 
 window.addEventListener("resize", () => {
@@ -822,7 +697,8 @@ window.addEventListener("resize", () => {
 // 12. SMOOTH NAVIGATION
 // ========================================
 
-document.querySelectorAll('a[href^="#"]')
+// Keep native focus transfer and fragment history for the skip link.
+document.querySelectorAll('a[href^="#"]:not(.skip-link, [href="#main-content"])')
 
     .forEach(anchor => {
 
@@ -842,10 +718,15 @@ document.querySelectorAll('a[href^="#"]')
 
             event.preventDefault();
 
+            if (event.detail === 0) {
+                if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+                target.focus({ preventScroll: true });
+            }
+
             target.scrollIntoView({
 
                 behavior:
-                    reduceMotion ? "instant" : "smooth",
+                    motionPreference.matches ? "instant" : "smooth",
 
                 block: "start"
 
@@ -868,6 +749,8 @@ const sections =
 const navigationItems =
     document.querySelectorAll(".nav-links a");
 
+let activeSection;
+
 function updateActiveNavigation() {
 
     let currentSection = "home";
@@ -882,6 +765,8 @@ function updateActiveNavigation() {
 
     });
 
+    if (currentSection === activeSection) return;
+    activeSection = currentSection;
     navigationItems.forEach(link => {
 
         const active =

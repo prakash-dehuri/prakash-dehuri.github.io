@@ -1,0 +1,14 @@
+name = "prakash-portfolio-chat"
+main = "worker.mjs"
+compatibility_date = "2025-06-01"
+
+[ai]
+binding = "AI"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "7105"
+simple = { limit = 10, period = 60 }
+
+[observability]
+enabled = false

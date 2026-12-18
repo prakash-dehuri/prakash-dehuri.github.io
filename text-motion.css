@@ -1,0 +1,32 @@
+@media (prefers-reduced-motion: no-preference) {
+    .reveal-pending { opacity: 0; }
+    .reveal-pending:focus-within { opacity: 1; }
+    main :is(h2, h3, h4) i { font-style: normal; }
+    main h2 span i { text-shadow: 0 0 15px #ff174473; }
+
+    /* Use generated text with an empty alternative for the short decoding pass. */
+    @supports (content: "x" / "") {
+        .decoding[data-glyphs] {
+            position: relative;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+        }
+        .decoding[data-glyphs]::after {
+            content: attr(data-glyphs) / "";
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+            padding: inherit;
+            color: inherit;
+            -webkit-text-fill-color: currentColor;
+            text-shadow: 0 0 12px #ff1744a6;
+        }
+        .hero-title .surname.decoding[data-glyphs] { background-size: 0 0; }
+        .hero-title .surname.decoding[data-glyphs]::after {
+            background: inherit;
+            background-size: 300% 100%;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    }
+}

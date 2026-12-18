@@ -36,19 +36,48 @@
 
     <link rel="icon" type="image/svg+xml" href="./assets/pd.svg">
 
-    <meta name="description"
-          content="Prakash Dehuri - AI, Machine Learning, Deep Learning and Automation Portfolio">
-
-    <title>Prakash Dehuri | Futuristic AI Portfolio</title>
+    <title>Prakash Dehuri | AI, Machine Learning &amp; Data Analytics</title>
+    <meta name="description" content="Explore Prakash Dehuri’s AI and data analytics projects, technical skills and BCA studies at Midnapore City College, including SkillBridge AI and Hidden Inflation Tracker.">
+    <meta name="author" content="Prakash Dehuri">
+    <meta property="og:type" content="profile">
+    <meta property="og:url" content="https://prakash-dehuri.github.io/">
+    <meta property="og:title" content="Prakash Dehuri | AI, Machine Learning &amp; Data Analytics">
+    <meta property="og:description" content="BCA student at Midnapore City College exploring career guidance and household inflation through AI and data analytics.">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            "url": "https://prakash-dehuri.github.io/",
+            "mainEntity": {
+                "@type": "Person",
+                "name": "Prakash Dehuri",
+                "affiliation": { "@type": "CollegeOrUniversity", "name": "Midnapore City College" },
+                "knowsLanguage": ["Bengali", "English", "Hindi"],
+                "sameAs": [
+                    "https://github.com/prakash-dehuri",
+                    "https://www.linkedin.com/in/prakash-dehuri-6517a03a9/"
+                ]
+            }
+        }
+    </script>
 
     <link rel="stylesheet" href="./style.css">
     <link rel="stylesheet" href="./gallery.css">
     <link rel="stylesheet" href="./identity.css">
-    <noscript><style>#loader { display: none; }</style></noscript>
+    <noscript>
+        <style>
+            #loader, #menuBtn, .network-panel { display: none; }
+            @media (max-width: 850px) {
+                header.navbar { position: relative; flex-wrap: wrap; }
+                #navLinks { position: static; display: flex; flex-flow: row wrap; gap: 8px 18px; padding: 0; }
+            }
+        </style>
+    </noscript>
 
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <svg width="0" height="0" class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
         <defs>
             <symbol id="ico-ai" viewBox="0 0 24 24"><path d="M12 2L22 8v8l-10 6-10-6V8zm0 0v10m10 4L12 12 2 16M2 8l10 4 10-4M12 12v10"/></symbol>
@@ -69,13 +98,13 @@
          01. CINEMATIC PRELOADER
     ====================================== -->
 
-    <div class="loader" id="loader">
+    <div class="loader" id="loader" style="display:none" aria-hidden="true">
 
         <div class="loader-content">
 
-            <h1>AGENTIC BUILD<span>.</span></h1>
+            <div class="loader-title">PD<span>.</span></div>
 
-            <p>Initializing AI Systems...</p>
+            <p>Loading portfolio…</p>
 
             <div class="loader-line"></div>
 
@@ -101,11 +130,11 @@
 
     <header class="navbar">
 
-        <a href="#home" class="logo">
+        <a href="#home" class="logo" aria-label="Prakash Dehuri home">
             PD<span>.</span>
         </a>
 
-        <nav class="nav-links" id="navLinks">
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
 
             <a href="#home">Home</a>
 
@@ -125,7 +154,7 @@
 
         <a href="#contact" class="hire-btn">
 
-            Let's Talk ↗
+            Let's talk <span aria-hidden="true">↗</span>
 
         </a>
 
@@ -142,7 +171,7 @@
     </header>
 
 
-    <main>
+    <main id="main-content" tabindex="-1">
 
         <!-- =====================================
              04. FUTURISTIC HERO SECTION
@@ -186,14 +215,14 @@
 
                     <span class="status-dot"></span>
 
-                    AI • ML • DEEP LEARNING • AUTOMATION
+                    AI • MACHINE LEARNING • DATA ANALYTICS
 
                 </p>
 
 
                 <div class="intro-label">
 
-                    HELLO WORLD, I'M
+                    HELLO, I'M
 
                 </div>
 
@@ -211,9 +240,9 @@
 
                 <!-- REAL-TIME TYPING ANIMATION -->
 
-                <h2 class="typing-text" id="typingText">
+                <h2 class="typing-text" id="typingText" aria-label="AI &amp; ML Enthusiast">
 
-                    AI & ML Enthusiast
+                    AI &amp; ML Enthusiast
 
                 </h2>
 
@@ -222,9 +251,9 @@
 
                 <p class="hero-description">
 
-                    BCA student exploring Artificial Intelligence,
-                    Machine Learning, Deep Learning and intelligent
-                    automation to solve real-world problems.
+                    I study computer applications at Midnapore City College.
+                    My projects explore how AI can match students to career paths
+                    and how price changes affect household budgets.
 
                 </p>
 
@@ -236,14 +265,14 @@
                     <a href="#projects"
                        class="primary-btn">
 
-                        Explore My Work ↗
+                        View projects <span aria-hidden="true">↗</span>
 
                     </a>
 
                     <a href="#about"
                        class="secondary-btn">
 
-                        Discover More ↓
+                        About me <span aria-hidden="true">↓</span>
 
                     </a>
 
@@ -253,18 +282,22 @@
                 <!-- SOCIAL MEDIA -->
 
                 <div class="hero-socials">
+                    <a href="https://www.linkedin.com/in/prakash-dehuri-6517a03a9/"
+                       target="_blank" rel="noopener noreferrer">
+                        <svg class="tech-icon" aria-hidden="true"><use href="#ico-in"/></svg> LinkedIn
+                    </a>
 
                     <a href="https://github.com/prakash-dehuri"
                        target="_blank"
                        rel="noopener noreferrer">
 
-                        GITHUB ↗
+                        <svg class="tech-icon" aria-hidden="true"><use href="#ico-git"/></svg> GitHub
 
                     </a>
 
                     <a href="mailto:prakashdehuri810@gmail.com">
 
-                        EMAIL ↗
+                        <svg class="tech-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg> Email
 
                     </a>
 
@@ -304,6 +337,7 @@
 
                     <img src="./assets/profile.png"
                          alt="Professional portrait of Prakash Dehuri"
+                         width="1145" height="1374"
                          class="profile-photo"
                          fetchpriority="high">
 
@@ -314,7 +348,7 @@
 
                         <span class="status-dot"></span>
 
-                        AI ENTHUSIAST
+                        AI &amp; ML ENTHUSIAST
 
                     </div>
 
@@ -323,27 +357,27 @@
 
                 <!-- FLOATING HOLOGRAPHIC CARDS -->
 
-                <div class="floating-card card-one">
+                <div class="floating-card card-one" aria-hidden="true">
 
                     <span>✳</span>
 
-                    AI SYSTEM ONLINE
+                    DEEP LEARNING
 
                 </div>
 
-                <div class="floating-card card-two">
+                <div class="floating-card card-two" aria-hidden="true">
 
-                    <span>01</span>
+                    <span>↻</span>
 
                     AUTOMATION
 
                 </div>
 
-                <div class="floating-card card-three">
+                <div class="floating-card card-three" aria-hidden="true">
 
                     <span>∞</span>
 
-                    BUILDING THE FUTURE
+                    DATA ANALYTICS
 
                 </div>
 
@@ -417,7 +451,7 @@
                     </div>
                     <div class="objective">
                         <strong>Career objective</strong>
-                        <p>To develop intelligent, practical solutions using Artificial Intelligence, Machine Learning, Deep Learning and Data Analytics.</p>
+                        <p>My goal is to develop practical solutions using artificial intelligence, machine learning, deep learning and data analytics.</p>
                     </div>
                     <dl class="facts">
                         <div><dt>Date of birth</dt><dd><time id="birthday" datetime="2005-01-13">13 January 2005</time></dd></div>
@@ -531,7 +565,7 @@
         <section class="section skills" id="skills">
 
             <p class="eyebrow">03 / TECHNICAL SKILLS</p>
-            <h2>AI engineering <span>skills.</span></h2>
+            <h2>AI &amp; development <span>skills.</span></h2>
             <div class="network-panel glass">
                 <div class="skill-network" role="group" aria-label="Select a technology to filter the dashboard">
                     <svg class="synapses" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
@@ -545,13 +579,13 @@
                         <path d="M500 200 Q650 200 835 350"/>
                     </svg>
                     <div class="skill-orb" aria-hidden="true"></div>
-                    <button type="button" class="skill-node" data-node="ai" aria-label="Artificial Intelligence" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ai"/></svg>AI</button>
-                    <button type="button" class="skill-node" data-node="ml" aria-label="Machine Learning" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ml"/></svg>ML</button>
+                    <button type="button" class="skill-node" data-node="ai" aria-label="AI, artificial intelligence" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ai"/></svg>AI</button>
+                    <button type="button" class="skill-node" data-node="ml" aria-label="ML, machine learning" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ml"/></svg>ML</button>
                     <button type="button" class="skill-node" data-node="deep" aria-label="Deep Learning" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-deep"/></svg>Deep learning</button>
                     <button type="button" class="skill-node" data-node="auto" aria-label="AI Automation" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-auto"/></svg>Automation</button>
                     <button type="button" class="skill-node" data-node="data" aria-label="Data Analytics" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-data"/></svg>Analytics</button>
                     <button type="button" class="skill-node" data-node="db" aria-label="SQL and DBMS" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-db"/></svg>SQL</button>
-                    <button type="button" class="skill-node" data-node="code" aria-label="Python and C Programming" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-code"/></svg>Python / C</button>
+                    <button type="button" class="skill-node" data-node="code" aria-label="Python / C programming" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-code"/></svg>Python / C</button>
                     <button type="button" class="skill-node" data-node="web" aria-label="Web Development" aria-pressed="false"><svg class="tech-icon" aria-hidden="true"><use href="#ico-web"/></svg>Web</button>
                 </div>
             </div>
@@ -567,42 +601,42 @@
                 <article class="skill-card" data-item="ai" data-skill="ai" data-tilt>
                     <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ai"/></svg><span>01</span></div>
                     <h3>Artificial Intelligence</h3>
-                    <p>Intelligent systems and practical applications</p>
+                    <p>Matching skills to career paths and exploring AI applications in everyday decisions.</p>
                 </article>
                 <article class="skill-card" data-item="ai" data-skill="ml" data-tilt>
                     <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-ml"/></svg><span>02</span></div>
                     <h3>Machine Learning</h3>
-                    <p>Predictive models and algorithms</p>
+                    <p>Predictive models, price forecasting and anomaly detection.</p>
                 </article>
                 <article class="skill-card" data-item="ai" data-skill="deep" data-tilt>
                     <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-deep"/></svg><span>03</span></div>
                     <h3>Deep Learning</h3>
-                    <p>Exploring neural networks</p>
+                    <p>Exploring how neural networks learn patterns from data.</p>
                 </article>
                 <article class="skill-card" data-item="automation" data-skill="auto" data-tilt>
                     <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-auto"/></svg><span>04</span></div>
                     <h3>AI Automation</h3>
-                    <p>Intelligent workflows and automation</p>
+                    <p>Breaking workflows into tasks that AI agents can coordinate.</p>
                 </article>
                 <article class="skill-card" data-item="data" data-skill="data" data-tilt>
                     <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-data"/></svg><span>05</span></div>
                     <h3>Data Analytics</h3>
-                    <p>Data analysis and visualization</p>
+                    <p>Exploratory analysis, data visualization and storytelling.</p>
                 </article>
                 <article class="skill-card" data-item="data" data-skill="db" data-tilt>
                     <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-db"/></svg><span>06</span></div>
-                    <h3>Cloud &amp; Database</h3>
-                    <p>SQL, DBMS and cloud computing</p>
+                    <h3>Cloud &amp; Databases</h3>
+                    <p>SQL, database management systems and cloud computing.</p>
                 </article>
                 <article class="skill-card" data-item="programming" data-skill="code" data-tilt>
                     <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-code"/></svg><span>07</span></div>
                     <h3>Python and C Programming</h3>
-                    <p>Programming and data processing</p>
+                    <p>Programming fundamentals in C and data processing with Python and pandas.</p>
                 </article>
                 <article class="skill-card" data-item="programming" data-skill="web" data-tilt>
                     <div class="card-meta"><svg class="tech-icon" aria-hidden="true"><use href="#ico-web"/></svg><span>08</span></div>
                     <h3>Web Development</h3>
-                    <p>HTML, CSS and JavaScript</p>
+                    <p>Responsive interfaces with HTML, CSS and JavaScript.</p>
                 </article>
             </div>
         </section>
@@ -621,14 +655,14 @@
 
             <h2>
 
-                Meet the <span>AI Agents.</span>
+                Meet the <span>AI agents.</span>
 
             </h2>
 
             <p class="section-description">
 
-                A conceptual multi-agent workflow for intelligent
-                website design and development.
+                This concept shows how four AI agents could share the work of designing,
+                building, animating and testing a website.
 
             </p>
 
@@ -675,7 +709,7 @@
 
                     <p>
 
-                        Visual layouts and futuristic interfaces.
+                        Plans page layouts and decides what readers should see first.
 
                     </p>
 
@@ -698,7 +732,7 @@
 
                     <p>
 
-                        Website components and interactions.
+                        Builds reusable components and connects controls to page content.
 
                     </p>
 
@@ -721,7 +755,7 @@
 
                     <p>
 
-                        Cinematic motion and visual effects.
+                        Animates text and 3D scenes with reduced-motion alternatives.
 
                     </p>
 
@@ -744,7 +778,7 @@
 
                     <p>
 
-                        Responsive layouts and quality checks.
+                        Tests navigation, keyboard controls and layouts across screen sizes.
 
                     </p>
 
@@ -783,14 +817,14 @@
                     </figure>
                     <span>AI &amp; Career Technology</span>
                     <h3>SkillBridge AI</h3>
-                    <p>Intelligent skill mapping, career guidance, internship discovery and placement opportunities.</p>
+                    <p>SkillBridge AI explores how students could use their skills to find career paths, internships and placement opportunities.</p>
                     <div class="project-tags"><span>AI</span><span>Skill Mapping</span><span>Automation</span></div>
-                    <button class="inspect" hidden type="button" aria-haspopup="dialog" aria-label="View SkillBridge AI details">View project <span>↗</span></button>
+                    <button class="inspect" hidden type="button" aria-haspopup="dialog" aria-label="View project details for SkillBridge AI">View project <span aria-hidden="true">↗</span></button>
                     <template>
-                        <h3>Problem</h3><p>How can students connect their existing skills with career options and opportunities?</p>
-                        <h3>Solution</h3><p>Map skills to potential career paths and guide students toward relevant internships and placements.</p>
+                        <h3>Problem</h3><p>Which career paths fit the skills a student already has?</p>
+                        <h3>Approach</h3><p>Use AI to match skills with potential roles, then connect each role to relevant internships and placements.</p>
                         <h3>How it would work</h3>
-                        <ol class="flow"><li>Skill mapping</li><li>Career guidance</li><li>Internship and placement discovery</li></ol>
+                        <ol class="flow"><li>Identify a student’s skills.</li><li>Suggest career paths that use those skills.</li><li>Find internships and placements in those fields.</li></ol>
                     </template>
                 </article>
                 <article class="project-card" data-item="data" data-tilt>
@@ -800,14 +834,14 @@
                     </figure>
                     <span>AI &amp; Data Analytics</span>
                     <h3>Hidden Inflation Tracker</h3>
-                    <p>AI-based personal inflation analysis using household product prices, CPI comparison, anomaly detection and future price prediction.</p>
+                    <p>This project compares household price changes with the Consumer Price Index (CPI) to explore how inflation varies by shopping basket.</p>
                     <div class="project-tags"><span>Python</span><span>Flask</span><span>Pandas</span><span>Scikit-learn</span><span>SQLite</span></div>
-                    <button class="inspect" hidden type="button" aria-haspopup="dialog" aria-label="View Hidden Inflation Tracker details">View project <span>↗</span></button>
+                    <button class="inspect" hidden type="button" aria-haspopup="dialog" aria-label="View project details for Hidden Inflation Tracker">View project <span aria-hidden="true">↗</span></button>
                     <template>
-                        <h3>Problem</h3><p>How do changes in a household’s shopping costs compare with the broader consumer price index?</p>
-                        <h3>Solution</h3><p>Analyze personal inflation from household product prices, compare it with CPI and look for unusual changes and future price trends.</p>
+                        <h3>Problem</h3><p>Why might a household’s shopping costs rise faster than the published inflation rate?</p>
+                        <h3>Approach</h3><p>Compare price changes for household purchases with the Consumer Price Index, flag unusual movements and explore price forecasts.</p>
                         <h3>How it would work</h3>
-                        <ol class="flow"><li>Household prices</li><li>CPI comparison & anomaly detection</li><li>Personal inflation & price prediction</li></ol>
+                        <ol class="flow"><li>Track prices for a household’s usual purchases.</li><li>Compare personal inflation with CPI changes.</li><li>Detect anomalies and predict future price trends.</li></ol>
                     </template>
                 </article>
             </div>
@@ -831,7 +865,7 @@
                 <button type="button" aria-pressed="true" data-filter="all">All</button>
                 <button type="button" aria-pressed="false" data-filter="internship">Internship</button>
                 <button type="button" aria-pressed="false" data-filter="training">Training</button>
-                <button type="button" aria-pressed="false" data-filter="job">Job Simulation</button>
+                <button type="button" aria-pressed="false" data-filter="job">Job simulation</button>
             </div>
             <output aria-live="polite" data-label="certificates"></output>
             <div class="credential-grid">
@@ -840,14 +874,14 @@
                     <strong class="issuer">IBM SkillsBuild · AICTE · BharatCares</strong>
                     <h3>IBM SkillsBuild Data Analytics with AI Internship Program</h3>
                     <div class="issued">17 August 2026 – 30 September 2026 · 6 weeks</div>
-                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View IBM SkillsBuild · AICTE · BharatCares IBM SkillsBuild Data Analytics with AI Internship Program summary">View summary <span>↗</span></button>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View summary of the IBM SkillsBuild Data Analytics with AI Internship Program">View summary <span aria-hidden="true">↗</span></button>
                 </article>
                 <article class="credential glass" data-item="training" data-tilt>
                     <div class="card-meta"><span>Training</span></div>
                     <strong class="issuer">IBM SkillsBuild · CSRBOX</strong>
                     <h3>Agentic AI: From Learner to Builder – Become an AI Agent Architect</h3>
                     <div class="issued">4 weeks</div>
-                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View IBM SkillsBuild · CSRBOX Agentic AI: From Learner to Builder – Become an AI Agent Architect summary">View summary <span>↗</span></button>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View summary of the IBM SkillsBuild and CSRBOX Agentic AI training">View summary <span aria-hidden="true">↗</span></button>
                 </article>
                 <article class="credential glass" data-item="job" data-tilt>
                     <div class="card-meta"><span>Virtual job simulation</span></div>
@@ -855,7 +889,7 @@
                     <h3>GenAI Powered Data Analytics Job Simulation</h3>
                     <div class="issued">24 June 2026</div>
                     <p>Exploratory Data Analysis, Risk Profiling, AI-based Delinquency Prediction, Data Storytelling and AI-driven Collections Strategy</p>
-                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View TATA · Forage GenAI Powered Data Analytics Job Simulation summary">View summary <span>↗</span></button>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View summary of the TATA GenAI Powered Data Analytics Job Simulation on Forage">View summary <span aria-hidden="true">↗</span></button>
                 </article>
                 <article class="credential glass" data-item="job" data-tilt>
                     <div class="card-meta"><span>Virtual job simulation</span></div>
@@ -863,7 +897,7 @@
                     <h3>Data Analytics Job Simulation</h3>
                     <div class="issued">24 June 2026</div>
                     <p>Data Analysis and Forensic Technology</p>
-                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View Deloitte · Forage Data Analytics Job Simulation summary">View summary <span>↗</span></button>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View summary of the Deloitte Data Analytics Job Simulation on Forage">View summary <span aria-hidden="true">↗</span></button>
                 </article>
                 <article class="credential glass" data-item="job" data-tilt>
                     <div class="card-meta"><span>Virtual job simulation</span></div>
@@ -871,7 +905,7 @@
                     <h3>Cyber Job Simulation</h3>
                     <div class="issued">24 June 2026</div>
                     <p>Cyber Security</p>
-                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View Deloitte · Forage Cyber Job Simulation summary">View summary <span>↗</span></button>
+                    <button type="button" hidden class="inspect" aria-haspopup="dialog" aria-label="View summary of the Deloitte Cyber Job Simulation on Forage">View summary <span aria-hidden="true">↗</span></button>
                 </article>
             </div>
         </section>
@@ -880,6 +914,20 @@
              13. CONTACT
         ====================================== -->
 
+        <section class="section" id="resume">
+            <p class="eyebrow">PROFILE / RÉSUMÉ</p>
+            <h2>Prakash <span>Dehuri</span></h2>
+            <details class="resume glass" open>
+                <summary>Résumé overview</summary>
+                <h3>Education</h3>
+                <p>BCA student at Midnapore City College · Bengali, English and Hindi</p>
+                <h3>Skills</h3>
+                <p>Python, C, SQL, data analytics, machine learning and AI automation</p>
+                <h3>Selected projects</h3>
+                <p>SkillBridge AI explores career matching. Hidden Inflation Tracker examines changes in household expenses.</p>
+                <a href="#academics">Academic results</a> · <a href="#experience">Training and certificates</a> · <a href="#contact">Contact</a>
+            </details>
+        </section>
         <section class="section contact" id="contact">
 
             <p class="eyebrow">
@@ -890,16 +938,14 @@
 
             <h2>
 
-                Let's build something
-
-                <span>intelligent.</span>
+                Get in <span>touch.</span>
 
             </h2>
 
             <p class="section-description">
 
-                Open to learning, collaboration and new opportunities
-                in Artificial Intelligence and technology.
+                I’m open to collaborations and opportunities in AI, machine learning
+                and data analytics. Email me to discuss a project or role.
 
             </p>
 
@@ -909,7 +955,16 @@
                 <a href="mailto:prakashdehuri810@gmail.com"
                    class="primary-btn">
 
-                    Contact Me ↗
+                    Email me <span aria-hidden="true">↗</span>
+
+                </a>
+
+                <a href="https://www.linkedin.com/in/prakash-dehuri-6517a03a9/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="secondary-btn">
+
+                    LinkedIn <span aria-hidden="true">↗</span>
 
                 </a>
 
@@ -918,7 +973,7 @@
                    rel="noopener noreferrer"
                    class="secondary-btn">
 
-                    GitHub Profile ↗
+                    GitHub <span aria-hidden="true">↗</span>
 
                 </a>
 
@@ -949,7 +1004,7 @@
 
     <footer>
 
-        <a href="#home" class="logo">
+        <a href="#home" class="logo" aria-label="Prakash Dehuri home">
 
             PD<span>.</span>
 
@@ -957,8 +1012,7 @@
 
         <p>
 
-            © 2026 Prakash Dehuri |
-            Built with curiosity and technology.
+            © 2026 Prakash Dehuri
 
         </p>
 
@@ -978,6 +1032,29 @@
 
     <!-- GSAP & REAL-TIME TEXT ANIMATION -->
 
+    <div id="assembly" hidden>
+        <div id="terminal" aria-hidden="true"><b>AI BUILD / SIMULATION</b> <output></output><code></code><progress max="1"></progress></div>
+        <button id="replay">Replay AI Build</button><button id="skipBuild">Skip Build</button>
+        <button id="activate" aria-controls="voice">◉ PRAKASH AI</button>
+    </div>
+    <dialog id="voice" aria-labelledby="voiceTitle">
+        <div class="controls"><strong id="voiceTitle">PRAKASH AI</strong>
+            <button id="expand" aria-pressed="false">Fullscreen</button><button id="dismiss">Close</button>
+        </div>
+        <div id="orb" aria-hidden="true"></div>
+        <canvas id="wave" width="320" height="32" aria-hidden="true"></canvas>
+        <output id="phase">Idle</output>
+        <div id="transcript" role="log" aria-label="PRAKASH AI conversation" tabindex="0"></div>
+        <form id="ask"><input aria-label="Message PRAKASH AI" placeholder="Try “show projects”" required maxlength="600" autocomplete="off"><button>Send</button></form>
+        <div class="controls">
+            <select id="language" aria-label="Voice language"><option value="">Auto</option><option value="en-IN">English</option><option value="bn-IN">বাংলা</option><option value="hi-IN">हिन्दी</option></select>
+            <button id="mic">Start mic</button><button id="stopVoice">Stop speaking</button>
+            <label><input type="checkbox" id="silent"> Mute</label>
+            <label><input type="checkbox" id="wake"> Require “Hey Prakash”</label>
+            <label><input type="checkbox" id="narrate"> Narrate simulation</label>
+        </div>
+        <small>Speech recognition may send audio to your browser’s provider. Closing stops the mic. Narration stays on until unchecked.</small>
+    </dialog>
     <script type="module" src="./script.js"></script>
 
 

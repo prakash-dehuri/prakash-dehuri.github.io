@@ -43,6 +43,81 @@ test.afterEach(async ({ page }) => {
     expect(errors.get(page)).toEqual([]);
 });
 
+test("landmarks, labels, keyboard access and focus", { tag: "@accessibility" }, async ({ page }) => {
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Prakash Dehuri");
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Skip to main content" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("main")).toBeFocused();
+
+    const menu = page.locator("#menuBtn");
+    const compact = await menu.isVisible();
+    if (compact) {
+        await menu.press("Enter");
+        await expect(page.locator("#navLinks a").first()).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeFocused();
+        await expect(menu).toHaveAttribute("aria-expanded", "false");
+        await menu.press("Enter");
+    }
+    await expect(page.getByRole("navigation")).toHaveAccessibleName("Main navigation");
+    await page.locator('#navLinks a[href="#academics"]').press("Enter");
+    await expect(page.locator("#academics")).toBeFocused();
+    await expect(page.locator("#academics")).toBeInViewport();
+    for (const control of await page.locator("a:visible, button:visible, summary:visible").all()) {
+        await expect(control).toHaveAccessibleName(/\S/);
+    }
+    await expect(page.locator('[tabindex]:not([tabindex="0"], [tabindex="-1"])')).toHaveCount(0);
+});
+
+test("new text inherits cinematic reveals without animating live or opted-out content",
+    { tag: "@accessibility" }, async ({ page }, info) => {
+        await page.evaluate(() => {
+            const sample = document.createElement("div");
+            sample.id = "test-copy";
+            sample.innerHTML = '<h2>Fresh <span>ideas.</span></h2><p>New prose.</p>' +
+                '<p data-text-reveal="off">Static.</p><p aria-live="polite">Update.</p>';
+            document.querySelector("#about").append(sample);
+            sample.scrollIntoView({ block: "center", behavior: "instant" });
+        });
+        const sample = page.locator("#test-copy");
+        const split = () => sample.evaluate(el => [...el.children].map(child => window.motion.split.has(child)));
+        if (info.project.name === "reduced") {
+            await expect(sample.locator(".reveal-pending, .decoding, i")).toHaveCount(0);
+            expect(await split()).toEqual([false, false, false, false]);
+        } else {
+            await expect.poll(split).toEqual([true, true, false, false]);
+            await expect.poll(() => page.evaluate(() =>
+                [...window.motion.decoded].some(el => el.textContent === "ideas."))).toBe(true);
+            await expect(sample.locator("i")).toHaveCount(0);
+        }
+        await expect(sample.locator("h2")).toHaveAccessibleName("Fresh ideas.");
+        await expect(sample.locator("p")).toHaveText(["New prose.", "Static.", "Update."]);
+        await expect(sample.locator("h2")).toHaveCSS("opacity", "1");
+    });
+
+test("tablet portrait and landscape breakpoints", { tag: "@responsive" }, async ({ page }, info) => {
+    const sizes = {
+        desktop: [1280, 1100], tablet: [1000, 851, 850, 820, 768],
+        mobile: [620, 390, 375], reduced: [360, 320]
+    };
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of sizes[info.project.name]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const overflow = await page.evaluate(() => {
+            const targets = document.querySelectorAll(
+                ".navbar,.hero-title,.hero-buttons,.profile-panel,.academic-grid,.performance,.filters,.project-tags,.timeline,.contact-buttons,.interests,footer");
+            return [...targets].filter(el => el.scrollWidth > el.clientWidth + 2).map(el => el.className || el.tagName);
+        });
+        expect(overflow, "Horizontal overflow at " + width + "px").toEqual([]);
+    }
+});
+
 test("UTM cleanup preserves query encoding, fragments and browser history", async ({ page, baseURL }) => {
     await page.addInitScript(() => {
         history.replaceState({ section: "about" }, "");
@@ -230,7 +305,7 @@ test("Energy Core shares WebGL, rotates on input and pauses out of view", async 
     await original.dispose();
 });
 
-test("personal identity, social links, interests and education timeline", async ({ page }, info) => {
+test("personal identity, social links, interests and education timeline", { tag: "@accessibility" }, async ({ page }, info) => {
     const profile = page.locator(".profile-panel");
     await profile.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(profile.locator("img")).toHaveAttribute("src", await page.locator(".profile-photo").getAttribute("src"));
@@ -305,7 +380,7 @@ test("academic timeline and interactive SGPA graph", async ({ page }, info) => {
     expect(await graph.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
-test("academic results are readable without JavaScript", async ({ browser, baseURL, viewport }) => {
+test("academic results are readable without JavaScript", { tag: "@accessibility" }, async ({ browser, baseURL, viewport }) => {
     const reader = await browser.newPage({ javaScriptEnabled: false, viewport });
     try {
         await reader.goto(baseURL + "/#academics");
@@ -374,7 +449,7 @@ test("certificate filters, accessible summary, zoom and fullscreen", async ({ pa
     await expect(trigger).toBeFocused();
 });
 
-test("responsive layout, navigation and buttons", async ({ page }) => {
+test("responsive layout, navigation and buttons", { tag: "@responsive" }, async ({ page }) => {
     const menu = page.locator("#menuBtn");
     for (const link of await page.locator("#navLinks a").all()) {
         if (await menu.isVisible()) await menu.click();
@@ -404,7 +479,7 @@ test("responsive layout, navigation and buttons", async ({ page }) => {
     })).toEqual([]);
 });
 
-test("PD AI Assistant bilingual questions, reset and keyboard controls", async ({ page }) => {
+test("PD AI Assistant bilingual questions, reset and keyboard controls", { tag: "@accessibility" }, async ({ page }) => {
     const chat = page.locator("#pd-chat");
     const input = chat.locator("input");
     const log = chat.getByRole("log");
@@ -425,4 +500,47 @@ test("PD AI Assistant bilingual questions, reset and keyboard controls", async (
     await page.locator("#pd-launch").click();
     await chat.locator("#pd-close").click();
     await expect(chat).toBeHidden();
+});
+
+test("Assembly, shared voice core and microphone consent", async ({page}, info) => {
+    const replay = page.locator("#replay");
+    if (info.project.name === "reduced") await expect(replay).toBeHidden();
+    else {
+        await replay.click();
+        await expect(page.locator("#terminal")).toContainText("SIMULATION");
+        await page.locator("#skipBuild").click();
+        await expect(page.locator(".wiring,.spark,.reveal-pending")).toHaveCount(0);
+        await replay.click();
+        await expect(page.locator(".given-name i")).toHaveCount(7);
+    }
+    await page.evaluate(() => {
+        window.micRequests = 0;
+        navigator.mediaDevices.getUserMedia = async () => { window.micRequests++; throw Error("Denied"); };
+        window.SpeechRecognition = class {};
+    });
+    const canvas = await page.locator("#neural-background canvas").elementHandle();
+    await page.locator("#activate").click();
+    await expect(page.locator("#orb canvas")).toBeVisible();
+    expect(await page.locator("#orb canvas").evaluate((el, original) => el === original,canvas)).toBe(true);
+    expect(await page.evaluate(()=>window.micRequests)).toBe(0);
+    await page.locator("#mic").click();
+    await expect(page.locator("#transcript")).toContainText("Microphone unavailable");
+    await page.locator("#expand").click();
+    await expect(page.locator("#voice")).toHaveClass(/full/);
+    await page.locator("#silent").check();
+    const input = page.locator("#ask input");
+    async function ask(text) {
+        await input.fill(text);
+        await input.press("Enter");
+    }
+    await ask("প্রকাশ কে");
+    await expect(page.locator("#transcript")).toContainText("মেদিনীপুর");
+    await ask("प्रकाश कौन");
+    await expect(page.locator("#transcript")).toContainText("मिदनापुर");
+    await ask("Prakash <img src=x onerror=alert(1)>");
+    await expect(page.locator("#transcript img")).toHaveCount(0);
+    await ask("open resume");
+    await expect(page.locator("#voice")).toBeHidden();
+    await expect(page.locator("#resume details")).toHaveAttribute("open","");
+    await expect(page.locator("#resume")).toBeInViewport();
 });
