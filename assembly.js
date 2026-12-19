@@ -122,6 +122,8 @@ export function setupAssembly(setActive) {
                 if (current !== tl) return;
                 const next = Math.round(tl.progress()*100);
                 if (next === percent) return;
+                // Slow frames can extend the timeline. Time out only when progress stops.
+                if (tl === heroTimeline) armWatchdog();
                 percent = next;
                 progress.value = next / 100;
                 output.value = next+"%";

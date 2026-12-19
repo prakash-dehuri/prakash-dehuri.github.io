@@ -26,7 +26,11 @@ export default defineConfig({
         browserName: "chromium",
         channel: "chromium",
         reducedMotion: "no-preference",
-        launchOptions: { args: ["--enable-unsafe-swiftshader"] }
+        launchOptions: { args: [
+            "--enable-unsafe-swiftshader",
+            // Let Windows allocate loopback ports under heavy cold-load test traffic.
+            ...(process.platform==="win32" ? ["--disable-features=TcpPortRandomizationWin"] : [])
+        ] }
     },
     webServer: {
         command: production ? `vite preview --host ${previewHost} --port ${previewPort} --strictPort` : "vite --port 5173 --strictPort",

@@ -46,6 +46,73 @@ test.afterEach(async ({ page }) => {
     expect(errors.get(page)).toEqual([]);
 });
 
+test("Companion rig and simulated Gemini Live PCM lifecycle",async ({page},info)=>{
+    expect(await page.evaluate(()=>performance.getEntriesByName(location.origin+"/assets/companion.glb").length)).toBe(0);
+    await page.evaluate(()=>{
+        const real=window.fetch;
+        window.fetch=(url,opts)=>String(url).endsWith("/live") && opts?.method==="POST"?
+            Promise.resolve(Response.json({name:"auth_tokens/test",setup:{}})):real(url,opts);
+        window.WebSocket=class {
+            readyState=1;
+            bufferedAmount=0;
+            constructor(){window.socket=this;setTimeout(()=>this.onopen(),0);}
+            send(raw){
+                const data=JSON.parse(raw);
+                if(data.setup) this.onmessage({data:'{"setupComplete":{}}'});
+                if(data.realtimeInput) window.packet=data.realtimeInput.audio;
+            }
+            close(){this.readyState=3;this.onclose();}
+        };
+        navigator.mediaDevices.getUserMedia=async()=>{
+            const ctx=window.tone=new AudioContext();
+            await ctx.resume();
+            const dest=ctx.createMediaStreamDestination(),osc=ctx.createOscillator();
+            osc.connect(dest);
+            osc.start();
+            window.track=dest.stream.getTracks()[0];
+            return dest.stream;
+        };
+    });
+    const start=Date.now();
+    await page.locator("#activate").click();
+    const orb=page.locator("#orb");
+    await expect(orb).toHaveAttribute("data-ready","true",{timeout:12000});
+    console.log("Activation to rig ready (ms)",Date.now()-start);
+    expect(await page.evaluate(()=>!!window.track)).toBe(false);
+    await page.locator("#voice").screenshot({path:info.outputPath("companion.png")});
+    for(const [name,key] of [["Sit","pose"],["Stand","pose"],["Wave","action"],["Smile","action"],["Portrait","view"]]){
+        await page.getByRole("button",{name,exact:true}).click();
+        await expect(orb).toHaveAttribute("data-"+key,name.toLowerCase());
+    }
+    await page.locator("#live").click();
+    await expect(page.locator("#phase")).toHaveText("Listening",{timeout:15000});
+    expect(await page.evaluate(()=>window.packet?.mimeType)).toBe("audio/pcm;rate=16000");
+    expect(await page.evaluate(()=>atob(window.packet.data).length)).toBe(1280);
+    await page.evaluate(()=>{
+        const samples=Int16Array.from({length:24000},(_,i)=>Math.sin(i/8)*16000);
+        const data=btoa(String.fromCharCode(...new Uint8Array(samples.buffer)));
+        window.receive=c=>window.socket.onmessage({data:JSON.stringify({serverContent:c})});
+        window.receive({inputTranscription:{text:"Hello"},outputTranscription:{text:"Hi"},
+            modelTurn:{parts:[{inlineData:{mimeType:"audio/pcm;rate=24000",data}}]}});
+    });
+    await expect.poll(()=>orb.evaluate(o=>o.level())).toBeGreaterThan(.1);
+    await expect(page.locator("#phase")).toHaveText("Speaking");
+    await page.evaluate(()=>window.receive({interrupted:true}));
+    await expect(page.locator("#phase")).toHaveText("Interrupted");
+    await page.evaluate(()=>window.socket.close());
+    await expect(page.locator("#phase")).toHaveText("Listening");
+    await page.locator("#stopVoice").click();
+    expect(await page.evaluate(()=>window.track.readyState)).toBe("ended");
+    await page.evaluate(()=>{window.tone.close();navigator.mediaDevices.getUserMedia=async()=>{throw Error("Denied");};});
+    await page.locator("#live").click();
+    await expect(page.locator("#phase")).toHaveText("Error");
+    await page.setViewportSize({width:812,height:375});
+    await expect(orb).toBeVisible();
+    expect(await page.locator("#voice").evaluate(v=>v.scrollWidth<=v.clientWidth+1)).toBe(true);
+    await page.locator("#dismiss").click();
+    await expect(orb).not.toHaveAttribute("data-ready","true");
+});
+
 test("Quality selection changes the buffer, persists and avoids WebGL in LITE",async ({page})=>{
     const control = page.locator("#quality");
     const canvas = page.locator("#neural-background canvas");

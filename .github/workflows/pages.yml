@@ -33,6 +33,7 @@ jobs:
         env:
           PORTFOLIO_PREVIEW: "1"
           VITE_PRAKASH_ENDPOINT: ${{ vars.VITE_PRAKASH_ENDPOINT }}
+          VITE_LIVE_ENDPOINT: ${{ vars.VITE_LIVE_ENDPOINT }}
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: npm run check:links
       - name: Record verified file hashes

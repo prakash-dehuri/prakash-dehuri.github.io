@@ -18,6 +18,81 @@ const language = text => lang.value || auto(text);
 let session, pending, utterance, lastTopic, resumeTimer;
 const conversation = el("conversation");
 const speaker = el("speaker");
+const orb=el("orb"), live=el("live");
+const liveUrl=import.meta.env.VITE_LIVE_ENDPOINT ||
+    (["localhost","127.0.0.1","[::1]"].includes(location.hostname)?"/live":null);
+let call,lastReply="",resetPose;
+function pose(action){
+    if(!["wave","sit","stand","smile","portrait","full body"].includes(action)) return;
+    if(action==="portrait" || action==="full body"){
+        orb.dataset.view=action;
+        el("poses").lastElementChild.textContent=action==="portrait"?"Full body":"Portrait";
+    } else if(action==="sit" || action==="stand") orb.dataset.pose=action;
+    else {
+        orb.dataset.action=action;
+        orb.dataset.at=performance.now();
+        clearTimeout(resetPose);
+        resetPose=setTimeout(()=>{
+            delete orb.dataset.action;
+            if(panel.open) orb.dispatchEvent(new Event("pose"));
+        },action==="wave"?2000:3000);
+    }
+    orb.dispatchEvent(new Event("pose"));
+}
+el("poses").onclick=e=>{if(e.target.matches("button")) pose(e.target.textContent.toLowerCase());};
+function disconnect(){
+    if(!call) return;
+    call.stop?.();
+    call=null;
+    orb.level=null;
+    live.setAttribute("aria-pressed","false");
+    live.textContent="Gemini Live";
+    el("connection").textContent="Local";
+    el("heard").value="";
+    state();
+}
+live.onclick=async()=>{
+    if(call) return disconnect();
+    if(!liveUrl || (liveUrl!=="/live" && !/^https:\/\/[a-z0-9.-]+\/live$/i.test(liveUrl))) return line("Gemini Live is not configured. Use Start mic or type instead.");
+    if(document.hidden || !panel.open || pending) return;
+    if(el("silent").checked) return line("Unmute to start Gemini Live.");
+    endConversation();
+    shutdown();
+    silence();
+    const current=call={};
+    live.setAttribute("aria-pressed","true");
+    live.textContent="Stop Live";
+    el("connection").textContent="Gemini · Connecting";
+    const error=()=>{
+        disconnect();
+        failed("Gemini Live unavailable. Check microphone access and connection, then retry.");
+    };
+    try {
+        const {startLive}=await import("./live.js");
+        if(call!==current) return;
+        current.stop=startLive(liveUrl,{
+            error,analyse:fn=>orb.level=fn,
+            state:value=>{
+                phase.value=value;
+                el("connection").textContent=value==="Reconnecting"?"Reconnecting":"Gemini · Mic on";
+            },
+            caption:text=>el("heard").value=text,
+            turn(q,a){
+                if(q) line(q,true);
+                if(a) line(a,false,"Gemini Live");
+                if(/^(open|show|go to) (projects|skills|agents|resume|about|contact|analytics dashboard|neural skill network)[.!?]?$/i.test(q.trim())) command(q);
+                if(/^(wave|sit|stand|smile)[.!?]?$/i.test(q.trim())) pose(q.trim().toLowerCase().replace(/[.!?]$/,""));
+            }
+        });
+    } catch {error();}
+};
+el("read").onclick=()=>{
+    disconnect();
+    endConversation();
+    shutdown();
+    if(lastReply) speak(lastReply);
+};
+addEventListener("pagehide",()=>{disconnect();endConversation();shutdown();silence();});
 function voices() {
     const selected = speaker.value;
     speaker.replaceChildren(new Option("Match language",""));
@@ -30,10 +105,12 @@ function voices() {
 voices();
 synth?.addEventListener?.("voiceschanged",voices);
 function state() {
+    if(call) return;
     panel.toggleAttribute("data-active", Boolean(session || utterance || pending));
     phase.value = utterance ? "Speaking" : pending ? "Processing" : session ? "Listening" : "Idle";
 }
 function line(text, question=false, source="") {
+    if(!question) lastReply=text;
     const row = document.createElement("div");
     row.textContent = text;
     if (source) {
@@ -127,6 +204,7 @@ function failed(message) {
     line(message);
 }
 async function listen() {
+    disconnect();
     if (session) { endConversation(); return shutdown(); }
     if (!panel.open || document.hidden || pending) return;
     silence();
@@ -181,6 +259,8 @@ async function listen() {
 }
 
 const destinations = [
+    ["skills","neural skill network|analytics dashboard"],["resume","recruiter mode"],
+    ["agents","ai playground"],
     ["connections","(?:my )?social media(?: accounts)?|digital connections|social accounts"],
     ["home","home|top|start|শীর্ষ|ऊपर"],["about","about me|about|personal information|profile|পরিচয়|परिचय"],
     ["academics","academics|education|শিক্ষা|शिक्षा"],["skills","skills|দক্ষতা|कौशल"],
@@ -197,6 +277,8 @@ function command(text) {
         .replace(/^(?:switch|set|change)(?: the)?(?: performance)? mode to /,"switch to ")
         .replace(/^(replay|skip) (?:the )?(?:ai |website )?(?:assembly|build)(?: animation)?$/,"$1 build")
         .replace(/ (?:section|page)$/,"").trim();
+    if(/^(wave|sit|stand|smile|portrait|full body)$/.test(q)){pose(q);return true;}
+    if(q==="open ai terminal" || q==="ai terminal") return command("replay build");
     const mode = /^(?:switch to |enable |use |set )?(lite|auto|ultra)(?: mode)?$/.exec(q);
     if (mode) {
         selectMode(mode[1]);
@@ -262,6 +344,7 @@ const facts = [
 ];
 
 async function ask(raw) {
+    disconnect();
     const text = raw.trim().slice(0,600);
     if (!text) return;
     if (session) shutdown();
@@ -288,10 +371,11 @@ async function ask(raw) {
                 credentials:"omit",redirect:"error",signal:request.signal,
                 body:JSON.stringify({text,locale,history})});
             if (result.ok) {
-                const value = (await result.json()).reply;
+                const {reply:value,gesture} = await result.json();
                 if (typeof value==="string" && value.trim() && value.length<=6000) {
                     reply = value;
                     source = "Gemini";
+                    if(!request.cancelled && panel.open && ["wave","sit","stand","smile"].includes(gesture)) pose(gesture);
                 }
             } else if (result.status===429) source = "Offline · Request limit reached";
         } catch { /* Handle timeouts and disconnected clients below. */ }
@@ -330,15 +414,19 @@ el("ask").onsubmit = event => {
     input.value = "";
 };
 mic.onclick = listen;
-el("stopVoice").onclick = () => { endConversation(); silence(); };
+el("stopVoice").onclick = () => {
+    disconnect(); endConversation(); shutdown(); silence();
+    if(pending){pending.cancelled=true;pending.abort();pending=null;state();}
+};
 conversation.onchange = () => {
     if (conversation.checked && !session && !pending && !utterance) listen();
     else if (!conversation.checked) shutdown();
 };
-el("silent").onchange = silence;
+el("silent").onchange = ()=>{disconnect();silence();};
 el("dismiss").onclick = () => panel.close();
 el("expand").onclick = event => event.target.setAttribute("aria-pressed",panel.classList.toggle("full"));
 panel.onclose = () => {
+    disconnect();
     endConversation();
     shutdown();
     if (pending) { pending.cancelled = true; pending.abort(); pending = null; }
@@ -347,9 +435,8 @@ panel.onclose = () => {
 panel.addEventListener("keydown",event=>{
     if (event.key==="Escape") panel.close();
 });
-lang.onchange = shutdown;
-el("wake").onchange = shutdown;
-document.addEventListener("visibilitychange",()=>{ if (document.hidden) {endConversation(); shutdown(); silence();} });
+lang.onchange = el("wake").onchange = ()=>{disconnect();shutdown();};
+document.addEventListener("visibilitychange",()=>{ if (document.hidden) {disconnect();endConversation(); shutdown(); silence();} });
 const narration = new Set();
 addEventListener("assembly-stage",({detail})=>{
     if (!el("narrate").checked || narration.has(detail) || !synth || el("silent").checked || conversation.checked || panel.open || session) return;
@@ -369,13 +456,14 @@ if (!Recognition || !navigator.mediaDevices?.getUserMedia) {
     line("Speech recognition unavailable. Use text commands.");
 }
 if (!synth) {
-    el("silent").disabled = el("narrate").disabled = el("stopVoice").disabled = true;
+    el("read").disabled = el("narrate").disabled = true;
     line("Speech output unavailable.");
 }
 export function openVoice() {
     panel.show();
     decode(el("voiceTitle"));
-    if (!reduced.matches) gsap.fromTo("#orb",{scale:.45,rotation:-80},{scale:1,rotation:0,duration:.65});
+    orb.dispatchEvent(new Event("pose"));
+    if (!reduced.matches) gsap.fromTo("#orb",{scale:.96,opacity:.4},{scale:1,opacity:1,duration:.4});
     draw();
     el("ask").querySelector("input").focus({preventScroll:true});
 }

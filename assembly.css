@@ -110,6 +110,29 @@ html:is([data-quality=economy],[data-quality=lite]) :is(.navbar,.glass,.secondar
 #voice:not([data-active]) #orb::before,#voice:not([data-active]) #orb::after {animation-play-state:paused}
 #quality {min-height:44px}
 @media(max-height:480px){#voice #orb {display:none} #voice[open] {gap:5px} #voice #transcript {min-height:4em}}
+#voice[open] {gap:6px; font-size:13px}
+#voice #orb {display:block;width:100%;height:clamp(172px,32dvh,360px);border-radius:16px;background:radial-gradient(ellipse at 50% 58%,#8d1738 0%,#250c19 48%,#0f0a10 78%)}
+#voice #orb:before,#voice #orb:after,#orb[data-ready] svg {display:none}
+#orb svg {position:absolute;inset:0;width:100%;height:100%}
+#poses,#statusLine {display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:5px}
+#voice #poses button {flex:1;padding:5px 2px;font-size:12px;min-height:38px}
+#voice #wave {height:12px}
+#connection {font:11px monospace;color:#ffb2c0}
+#voice #transcript {flex:1 0 82px}
+#voice #stopVoice {background:#98102b}
+#voice .controls:first-child {top:-12px;gap:4px}
+#voice .controls:first-child button {padding-inline:8px}
+@media(max-width:370px){#voiceTitle {width:100%}}
+@media(min-width:740px), (orientation:landscape) and (min-width:568px) {
+    #voice[open] {width:min(790px,96vw);display:grid;grid-template-columns:36% minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(88px,1fr) auto auto auto;column-gap:16px}
+    #voice.full[open] {width:100%;padding-inline:max(14px,calc(50vw - 510px))}
+    #voice > .controls:first-child {grid-column:1/-1}
+    #stage {grid-column:1;grid-row:2/9;display:flex;flex-direction:column;position:sticky;top:46px;max-height:calc(92dvh - 85px)}
+    #voice #stage #orb {height:0;flex:1;min-height:160px}
+    #voice #poses {flex-wrap:wrap}
+    #voice #poses button {min-width:45px}
+    #voice > :not(#stage,.controls:first-child) {grid-column:2}
+}
 
 /* Limit expensive continuous effects only while a lightweight build is active. */
 html[data-assembling=light] :is(.navbar,#assembly,.floating-card,.secondary-btn) {

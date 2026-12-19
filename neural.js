@@ -230,8 +230,29 @@ function initNeuralNetwork() {
     let lastFrame = 0;
     let samples = 0, elapsedTotal = 0;
 
+    let avatar, loading;
+    function updateAvatar() {
+        if (!orb.closest("dialog").open || quality.quality==="lite") {
+            avatar?.dispose();
+            avatar=null;
+            delete orb.dataset.ready;
+        } else if (!avatar && !loading && active===orb) {
+            loading=import("./companion.js").then(m=>m.character(orb)).then(model=>{
+                avatar=model;
+                orb.dataset.ready="true";
+                updateAvatar();
+            }).catch(()=>{orb.dataset.fallback="true";}).finally(()=>{loading=null;});
+        }
+        syncRendering();
+    }
+    orb.addEventListener("pose",updateAvatar);
+    orb.closest("dialog").addEventListener("close",updateAvatar);
+    addEventListener("qualitychange",updateAvatar);
     function render(delta) {
-        if (active === coreView || active === orb) {
+        if(active===orb) {
+            if(avatar) avatar.draw(renderer,delta,motion.matches);
+            else renderer.clear();
+        } else if (active === coreView) {
             core.draw(renderer, delta);
         } else {
             heroTime += delta;
@@ -245,7 +266,8 @@ function initNeuralNetwork() {
         // Share the mobile frame budget between the hero and the Energy Core.
         // Rotation and waves use elapsed time, so their speed stays the same.
         const auto = quality.mode === "auto";
-        const interval = quality.quality === "economy" ? (active === container ? 66 : 50) : auto && compactScreen.matches ? 33 : 16;
+        const interval = active===orb && quality.assembling ? 66 :
+            quality.quality === "economy" ? (active === container ? 66 : 50) : auto && compactScreen.matches ? 33 : 16;
         if (elapsed < interval-1) return;
         lastFrame = now;
         if (auto && quality.quality === "balanced" && elapsed < 1500) {
@@ -266,8 +288,7 @@ function initNeuralNetwork() {
         cancelAnimationFrame(frame);
         frame = null;
         const visible = active && !document.hidden && quality.quality !== "lite";
-        // The assistant uses one still frame with CSS rings, never a second render loop.
-        const playing = visible && active !== orb && (active === coreView ? !core.paused : !motion.matches);
+        const playing = visible && (active !== orb || avatar) && (active === coreView ? !core.paused : !motion.matches);
         panel.classList.toggle("is-playing", !!playing && active === coreView);
         if (!visible) return;
         render(0);
@@ -284,7 +305,7 @@ function initNeuralNetwork() {
         const height = active.clientHeight;
         if (!width || !height) return;
         const ultra = quality.quality === "ultra", low = quality.quality === "economy";
-        const ratio = Math.min(window.devicePixelRatio, ultra ? 1.5 : low ? .45 : .8);
+        const ratio = Math.min(window.devicePixelRatio, active===orb ? (low?.85:1.75) : ultra ? 1.5 : low ? .45 : .8);
         const fraction = ultra ? 1 : low ? .32 : .65;
         particleGeometry.setDrawRange(0,Math.floor(particleCount*fraction));
         lineGeometry.setDrawRange(0,2*Math.floor(linePositions.length/6*fraction));
@@ -295,7 +316,7 @@ function initNeuralNetwork() {
             bufferHeight = height;
             bufferRatio = ratio;
         }
-        if (active === coreView || active === orb) {
+        if (active === coreView) {
             core.resize(width / height);
         } else {
             camera.aspect = width / height;
@@ -320,7 +341,8 @@ function initNeuralNetwork() {
             syncRendering();
             return;
         }
-        if ((active === coreView || active === orb) && !core) {
+        if (active===orb) updateAvatar();
+        if (active===coreView && !core) {
             core = createEnergyCore(panel, particleMaterial.map, mobile, motion.matches, syncRendering);
         }
         if (renderer.domElement.parentNode !== active) active.appendChild(renderer.domElement);
@@ -346,6 +368,7 @@ function initNeuralNetwork() {
             mesh.geometry.dispose();
             mesh.material.dispose();
         }
+        avatar?.dispose();
         core?.dispose();
         particleMaterial.map.dispose();
         renderer.dispose();

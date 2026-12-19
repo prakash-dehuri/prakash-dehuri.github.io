@@ -1,0 +1,9 @@
+name = "prakash-live"
+main = "live-worker.mjs"
+compatibility_date = "2025-06-01"
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "7106"
+simple = { limit = 3, period = 60 }
+[observability]
+enabled = false

@@ -1018,17 +1018,29 @@
     </dialog>
     <dialog id="voice" aria-labelledby="voiceTitle">
         <div class="controls"><strong id="voiceTitle">PRAKASH AI</strong>
+            <button id="stopVoice" aria-label="Stop speaking and microphone">Stop</button>
             <button id="expand" aria-pressed="false">Fullscreen</button><button id="dismiss">Close</button>
         </div>
-        <div id="orb" aria-hidden="true"></div>
+        <div id="stage">
+            <div id="orb" aria-hidden="true"><svg viewBox="0 0 120 200">
+                <path stroke="#f33" stroke-width="15" d="M47 130v59m26-59v59"/>
+                <path fill="#29223b" stroke="#ff4268" d="M20 86Q0 0 60 4Q120 0 100 86L75 81L106 123L93 130L79 108L88 150H32L41 108L27 130L14 123L45 81Z"/>
+                <circle cx="60" cy="50" r="33" fill="#ffdabd"/><path fill="#29223b" d="M24 49Q31 -10 92 28L98 51L56 32L48 45L49 34Z"/>
+                <path stroke="#281d32" stroke-width="6" d="M45 48v11m30-11v11"/><path stroke="#ed1539" stroke-width="4" fill="none" d="M53 66q7 6 14 0M60 86v39"/>
+            </svg></div>
+            <div id="poses" role="group" aria-label="Character controls">
+                <button>Wave</button><button>Sit</button><button>Stand</button><button>Smile</button><button>Portrait</button>
+            </div>
+        </div>
         <canvas id="wave" width="320" height="32" aria-hidden="true"></canvas>
-        <output id="phase">Idle</output>
+        <div id="statusLine"><output id="phase">Idle</output> <span id="connection">Local</span></div>
         <output id="heard" aria-label="Live transcription"></output>
         <div id="transcript" role="log" aria-label="PRAKASH AI conversation" tabindex="0"></div>
         <form id="ask"><input aria-label="Message PRAKASH AI" placeholder="Try “show projects”" required maxlength="600" autocomplete="off"><button>Send</button></form>
         <div class="controls">
             <select id="language" aria-label="Voice language"><option value="">Auto</option><option value="en-IN">English</option><option value="bn-IN">বাংলা</option><option value="hi-IN">हिन्दी</option></select>
-            <button id="mic">Start mic</button><button id="stopVoice">Stop speaking</button>
+            <button id="mic">Start mic</button>
+            <button id="live" title="Stream microphone audio to Google Gemini">Gemini Live</button><button id="read">Read aloud</button>
             <label><input type="checkbox" id="silent"> Mute</label>
             <label><input type="checkbox" id="conversation"> Continue after replies</label>
             <details id="speech-options"><summary>Voice settings</summary>
@@ -1039,7 +1051,7 @@
             <label><input type="checkbox" id="wake"> Require “Hey Prakash”</label>
             <label><input type="checkbox" id="narrate"> Narrate simulation</label>
         </div>
-        <small>Speech recognition may send audio to your browser’s provider. Closing stops the mic. Narration stays on until unchecked.</small>
+        <small>Gemini Live streams your mic to Google until stopped. Speech recognition may send audio to your browser’s provider. Closing stops the mic. Narration stays on until unchecked.</small>
     </dialog>
     <script type="module" src="./script.js"></script>
 
