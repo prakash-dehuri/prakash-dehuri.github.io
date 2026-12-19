@@ -21,7 +21,7 @@
 @keyframes signal {to {opacity:.2}}
 .spark {position:absolute;width:3px;height:3px;border-radius:50%;pointer-events:none;z-index:20;
     background:white;box-shadow:0 0 6px 2px #ff1446,-7px 0 8px #ff1744;opacity:0}
-body:has(.spark) {overflow-x:clip}
+.assembly-particles {position:absolute;inset:0;overflow-x:clip;pointer-events:none;z-index:20}
 .wiring {outline:1px solid #ff627a;outline-offset:-2px;
     background-image:linear-gradient(#ff315630 1px,transparent 1px),linear-gradient(90deg,#ff315630 1px,transparent 1px);
     background-size:18px 18px;animation:solidify .7s both}

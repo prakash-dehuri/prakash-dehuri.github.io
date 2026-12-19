@@ -42,6 +42,11 @@ export function setupAssembly(ready) {
     const dock = find("#assembly"), terminal = find("#terminal");
     const replay = find("#replay"), skip = find("#skipBuild");
     const live = new Set();
+    // Keep document-relative particles inside the current viewport width on resize.
+    const particles = document.createElement("div");
+    particles.className = "assembly-particles";
+    particles.setAttribute("aria-hidden","true");
+    document.body.append(particles);
     let seen, hide, current, letters;
     const deferred = new IntersectionObserver(entries=>{
         for (const {target,isIntersecting} of entries) {
@@ -186,7 +191,7 @@ export function setupAssembly(ready) {
             fragment.append(dot);
             return dot;
         });
-        document.body.append(fragment);
+        particles.append(fragment);
         tl.fromTo(points,{x:()=>gsap.utils.random(-85,85),y:()=>gsap.utils.random(-90,90),opacity:0},
             {x:0,y:0,opacity:1,duration:.36,stagger:.012},start)
           .to(points,{opacity:0,duration:.16,onComplete:()=>points.forEach(dot=>dot.remove())},start+.5);

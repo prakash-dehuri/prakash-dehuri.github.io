@@ -221,6 +221,16 @@ test("tablet portrait and landscape breakpoints", { tag: "@responsive" }, async 
         mobile: [844, 620, 430, 390, 375, 360, 320], reduced: [360, 320]
     };
     await page.evaluate(() => document.fonts.ready);
+    // Retain a particle at the previous right edge, even if the timeline
+    // finishes between Playwright viewport updates on slower runners.
+    if (info.project.name === "tablet") {
+        await page.locator(".assembly-particles").evaluate(layer => {
+            const dot = document.createElement("i");
+            dot.className = "spark";
+            dot.style.left = (innerWidth - 4) + "px";
+            layer.append(dot);
+        });
+    }
     for (const width of sizes[info.project.name]) {
         await page.setViewportSize({ width, height: width===844 ? 390 : 900 });
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
