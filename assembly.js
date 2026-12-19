@@ -37,7 +37,7 @@ function magneticIcons() {
     });
 }
 
-export function setupAssembly(ready) {
+export function setupAssembly(setActive) {
     magneticIcons();
     const dock = find("#assembly"), terminal = find("#terminal");
     const replay = find("#replay"), skip = find("#skipBuild");
@@ -47,14 +47,44 @@ export function setupAssembly(ready) {
     particles.className = "assembly-particles";
     particles.setAttribute("aria-hidden","true");
     document.body.append(particles);
-    let seen, hide, current, letters;
+    const page = document.documentElement;
+    const compact = matchMedia("(max-width: 767px), (pointer: coarse)");
+    const progress = terminal.querySelector("progress"), output = terminal.querySelector("output");
+    let seen, hide, current, letters, description, decoding, watchdog, heroTimeline;
+    let simplified = false;
+
+    function armWatchdog() {
+        clearTimeout(watchdog);
+        if (heroTimeline && !document.hidden) {
+            watchdog = setTimeout(() => fail(new Error("Hero timeline stalled")), 5000);
+        }
+    }
+    document.addEventListener("visibilitychange", armWatchdog);
+
+    function finishHero() {
+        clearTimeout(watchdog);
+        heroTimeline = null;
+        page.removeAttribute("data-assembling");
+        setActive(false);
+    }
+
+    function fail(error) {
+        stop();
+        dispatchEvent(new Event("skip-reveals"));
+        console.error("Assembly stopped; showing the complete portfolio",error);
+    }
+
+    function startComponent(root, hero = false) {
+        try { assemble(root, hero); }
+        catch (error) { fail(error); }
+    }
     const deferred = new IntersectionObserver(entries=>{
         for (const {target,isIntersecting} of entries) {
             if (!isIntersecting) continue;
             deferred.unobserve(target);
-            assemble(target);
+            startComponent(target);
         }
-    }, {rootMargin:"100px 0px"});
+    });
     dock.hidden = false;
 
     function stage(name) {
@@ -65,19 +95,30 @@ export function setupAssembly(ready) {
     function assemble(root, hero = false) {
         if (!root.isConnected || motion.matches || skip.hidden) return;
         const name = hero ? "Initializing portfolio" : stages[root.closest("section")?.id] || root.localName;
-        const lite = ["lite","economy"].includes(document.documentElement.dataset.quality);
-        const candidates = hero ? [...document.querySelectorAll(".background-grid,header :is("+selector+"),#home :is("+selector+")")] :
+        const lite = simplified || ["lite","economy"].includes(page.dataset.quality);
+        const simple = lite || compact.matches;
+        const candidates = hero ? [...document.querySelectorAll(".background-grid,#home :is("+selector+")")] :
             [root,...root.querySelectorAll(selector)];
         const nodes = candidates.filter(el =>
             el.matches(selector) && !el.matches(".social-mark") && !seen.has(el) && !el.closest(excluded) &&
-            !el.matches("header a,header button,.anime-background,.ai-scanner,.hero-description,.section h2,.section h3,.section p,.avatar-portrait,.profile-panel,.facts>div,.timeline details,.interests li"));
+            !el.matches(".ai-scanner,.hero-description,.section h2,.section h3,.section h4,.section p,.contact-buttons,footer > a,.avatar-portrait,.profile-panel,.facts>div,.timeline details,.interests li"));
         if (!hero && !nodes.length) return;
         clearTimeout(hide);
         terminal.hidden = false;
-        const progress = terminal.querySelector("progress"), output = terminal.querySelector("output");
-        let percent = -1;
+        let percent = -1, previous = 0, slowFrames = 0;
         const tl = gsap.timeline({defaults:{ease:"power2.out",duration:.55},
             onUpdate() {
+                if (hero && !simplified && !document.hidden) {
+                    const now = performance.now();
+                    if (previous && now - previous > 36) slowFrames++;
+                    else slowFrames = Math.max(0,slowFrames-1);
+                    previous = now;
+                    if (slowFrames >= 4) {
+                        simplified = true;
+                        page.dataset.assembling = "light";
+                        particles.replaceChildren();
+                    }
+                }
                 if (current !== tl) return;
                 const next = Math.round(tl.progress()*100);
                 if (next === percent) return;
@@ -87,28 +128,47 @@ export function setupAssembly(ready) {
             },
             onComplete() {
                 live.delete(tl);
-                if (hero) ready();
+                if (hero) finishHero();
                 if (current !== tl) return;
                 stage(hero ? "Identity ready" : root.matches("footer") ? "Portfolio assembly complete" : name+" ready");
                 hide = setTimeout(() => { terminal.hidden = true; }, 450);
             }
         });
-        current = tl;
-        tl.timeScale(lite ? 1.9 : 1.32);
+        if (hero || !heroTimeline) current = tl;
+        if (!hero) tl.timeScale(lite ? 1.9 : 1.32);
         live.add(tl);
-        stage(name);
+        if (hero) {
+            heroTimeline = tl;
+            page.dataset.assembling = simple ? "light" : "full";
+            setActive(true);
+            armWatchdog();
+        }
+        if (current === tl) stage(name);
         if (hero) {
             letters ||= splitText(find(".given-name"),"chars").chars;
-            tl.call(() => stage("Neural environment"),[],.09)
+            // Never hide the controls or change their hit boxes during construction.
+            const nav = document.querySelectorAll("header .logo,header nav a,header button,header .hire-btn");
+            tl.from(nav,{opacity:.55,duration:.25,stagger:simple ? .01 : .022,clearProps:"opacity"},.1)
+              .call(() => stage("Neural environment"),[],.09)
               .call(() => stage("Navigation"),[],.32)
               .call(() => stage("Personal identity"),[],.62)
-              .from(letters,{yPercent:65,rotationX:-85,transformOrigin:"50% 100%",opacity:0,
+              .from(letters,{yPercent:simple ? 20 : 65,rotationX:simple ? 0 : -85,transformOrigin:"50% 100%",opacity:lite ? .55 : 0,
                   stagger:.055,duration:.72,clearProps:"transform,opacity"},.53)
-              .fromTo(".surname",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",ease:"steps(7)",clearProps:"clipPath"},.86)
-              .call(decode,[find(".surname")],1)
+              .fromTo(".surname",lite ? {opacity:.55} : {clipPath:"inset(0 100% 0 0)"},
+                  lite ? {opacity:1,clearProps:"opacity"} : {clipPath:"inset(0 0% 0 0)",ease:"steps(7)",clearProps:"clipPath"},.86)
+              .call(() => {
+                  try { decoding = decode(find(".surname")); }
+                  catch (error) { fail(error); }
+              },[],.95)
               .call(() => stage("Scanning portrait"),[],.52);
-            const desc = splitText(find(".hero-description"));
-            tl.from(desc.words,{y:24,opacity:0,stagger:.018,duration:.46,onComplete:()=>desc.revert()},1.1);
+            description = splitText(find(".hero-description"));
+            tl.from(description.words,{
+                ...(simple ? {} : {y:16}),
+                opacity:simple ? .45 : .15,
+                stagger:simple ? .012 : .018,
+                duration:.46,
+                onComplete:()=>{ description?.revert(); description = null; }
+            },1.1);
         }
         const times = new Map(), counts = {};
         const bursts = [];
@@ -130,14 +190,13 @@ export function setupAssembly(ready) {
             const parent = el.parentElement?.closest(selector);
             let start = Math.max((times.get(parent) ?? -.13)+.13, Math.min(order,10)*.042);
             if (hero) {
-                if (el.closest("header")) start += .12;
-                else if (el.closest(".hero-buttons,.hero-socials")) start += .55;
+                if (el.closest(".hero-buttons,.hero-socials")) start += .55;
                 else if (el.closest(".hero-visual") && kind !== "scene") start = Math.max(start,kind==="scan" ? .34 : .16);
                 else if (kind==="copy") start += el.id==="typingText"?1:.24;
             }
             times.set(el,start);
-            if (lite || el.matches("a,button,summary") && kind!=="social") {
-                tl.from(el,{opacity:.4,duration:.2,clearProps:"opacity"},start);
+            if (simple || el.matches("a,button,summary") && kind!=="social") {
+                tl.from(el,{opacity:.45,duration:.32,clearProps:"opacity"},start);
                 continue;
             }
             if (kind === "social") {
@@ -156,32 +215,30 @@ export function setupAssembly(ready) {
                 tl.from(el,{opacity:.2,duration:.32,clearProps:"opacity"},start);
                 continue;
             }
-            const vertical = scan;
-            const from = vertical ? "inset(0 0 100% 0)" : "inset(0 100% 0 0)";
+            const from = scan ? "inset(0 0 100% 0)" : "inset(0 100% 0 0)";
             const duration = scan ? .38 : .42;
             // Keep layout coordinates stable while the face rotates into view.
             tl.fromTo(el, {clipPath:from, ...(frame && {rotationX:-26})},
                 {clipPath:"inset(0 0% 0% 0)",duration,
                  ...(frame && {rotationX:0}),
                  clearProps:"clipPath",
-                 onStart:()=>{ if(frame || scan) el.classList.add("wiring"); },
+                 onStart:()=>el.classList.add("wiring"),
                  onComplete:()=>el.classList.remove("wiring")},start);
-            if (frame || el.matches("h2,.hero-visual")) {
-                if (order < 6) bursts.push([el,start]);
-            }
+            if (frame && order < 6) bursts.push([el,start]);
         }
         if (hero) bursts.push([find(".given-name"),.39]);
         // Read all positions before inserting any particles.
-        if (!lite) {
+        if (!simple) {
             const bounds = bursts.map(([el])=>el.getBoundingClientRect());
             bursts.forEach(([,start],i)=>sparks(tl,bounds[i],start));
         }
+        if (hero) tl.timeScale(tl.duration() / (lite ? 1.35 : 1.9));
     }
 
     function sparks(tl,box,start) {
         if (!box.width) return;
         if (box.bottom<0 || box.top>innerHeight) return;
-        const count = innerWidth<650?3:6;
+        const count = 4;
         const fragment = document.createDocumentFragment();
         const points = Array.from({length:count},(_,i)=>{
             const dot = document.createElement("i");
@@ -198,8 +255,9 @@ export function setupAssembly(ready) {
     }
 
     function watch(root) {
-        if (!(root instanceof HTMLElement)) return;
+        if (skip.hidden || !(root instanceof HTMLElement) || seen.has(root)) return;
         if (root.matches(".flow")) {
+            seen.add(root);
             live.add(gsap.timeline({onComplete(){live.delete(this);}})
                 .from(root.children,{x:-24,opacity:0,stagger:.14,duration:.42,clearProps:"transform,opacity"}));
             return;
@@ -209,28 +267,40 @@ export function setupAssembly(ready) {
         deferred.observe(root);
     }
     const observer = new MutationObserver(records=>{
-        for (const {addedNodes} of records) for (const node of addedNodes)
-            if (node instanceof HTMLElement && !node.matches("i,canvas") && !seen.has(node)) watch(node);
+        try {
+            for (const {addedNodes} of records) for (const node of addedNodes)
+                if (node instanceof HTMLElement && !node.matches("i,canvas") && !seen.has(node)) watch(node);
+        } catch (error) { fail(error); }
     });
-    function stop() {
+    function stop(restarting = false) {
         observer.disconnect();
         deferred.disconnect();
-        live.forEach(t=>t.progress(1));
+        current = null;
+        for (const timeline of live) timeline.revert({suppressEvents:true});
+        decoding?.kill();
+        description?.revert();
+        description = null;
+        particles.replaceChildren();
+        document.querySelectorAll(".wiring").forEach(el=>el.classList.remove("wiring"));
         live.clear();
         clearTimeout(hide);
         terminal.hidden = skip.hidden = true;
-        ready();
+        if (!restarting) finishHero();
         dispatchEvent(new Event("assembly-stop"));
     }
     function run() {
-        stop();
         replay.hidden = motion.matches;
-        if (motion.matches) return;
+        if (motion.matches) { stop(); return; }
+        if (seen) stop(true);
+        simplified = false;
         seen = new WeakSet();
         skip.hidden = false;
-        assemble(document.body,true);
-        document.querySelectorAll("main>section:not(#home),footer").forEach(watch);
-        observer.observe(document.body,{childList:true,subtree:true});
+        startComponent(document.body,true);
+        if (skip.hidden) return;
+        try {
+            document.querySelectorAll("main>section:not(#home),footer").forEach(watch);
+            observer.observe(document.body,{childList:true,subtree:true});
+        } catch (error) { fail(error); }
     }
     replay.onclick = () => { scrollTo({top:0,behavior:"instant"}); run(); };
     skip.onclick = () => { stop(); dispatchEvent(new Event("skip-reveals")); };

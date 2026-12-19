@@ -24,6 +24,8 @@ test.beforeEach(async ({ page, baseURL }) => {
     });
     // Record short-lived SplitText nodes and decoding states before page load.
     await page.addInitScript(() => {
+        window.buildStages = [];
+        addEventListener("assembly-stage",event=>window.buildStages.push(event.detail));
         window.motion = { subtitles: [], split: new Set(), decoded: new Set() };
         new MutationObserver(records => {
             for (const record of records) {
@@ -627,6 +629,47 @@ test("PD AI Assistant bilingual questions, reset and keyboard controls", { tag: 
     await page.locator("#pd-launch").click();
     await chat.locator("#pd-close").click();
     await expect(chat).toBeHidden();
+});
+
+test("Automatic assembly starts once and cancels cleanly on replay and skip", async ({page}, info) => {
+    const reduced = info.project.name === "reduced";
+    for (const refresh of [false,true]) {
+        if (refresh) await page.reload();
+        await expect(page.locator("#assembly")).toBeVisible();
+        if (!reduced) await page.waitForFunction(()=>window.buildStages.includes("Identity ready"));
+        const canvas = page.locator("#neural-background canvas");
+        if (await page.locator("html").getAttribute("data-quality") === "lite") {
+            await expect(canvas).toHaveCount(0);
+        } else {
+            await expect(canvas).toBeVisible({timeout:10000});
+        }
+        const stages = await page.evaluate(()=>window.buildStages);
+        for (const label of ["Initializing portfolio","Navigation","Personal identity","Scanning portrait","Identity ready"]) {
+            expect(stages.filter(stage=>stage===label),label).toHaveLength(reduced ? 0 : 1);
+        }
+        await expect(page.locator("html")).not.toHaveAttribute("data-assembling",/.+/);
+    }
+    if (!reduced) {
+        const result = await page.evaluate(()=>{
+            const replay = document.getElementById("replay");
+            window.buildStages.length = 0;
+            replay.click();
+            replay.click();
+            const usable = [".logo",".primary-btn"].every(selector=>{
+                const button = document.querySelector(selector);
+                const style = getComputedStyle(button);
+                return style.pointerEvents !== "none" && Number(style.opacity)>0;
+            });
+            document.getElementById("skipBuild").click();
+            return {usable,stages:window.buildStages};
+        });
+        expect(result.usable).toBe(true);
+        expect(result.stages).toEqual(["Initializing portfolio","Initializing portfolio"]);
+        await expect(page.locator(".hero-description i,.spark,.wiring,.reveal-pending")).toHaveCount(0);
+        await expect(page.locator(".given-name i")).toHaveCount(7);
+        await expect(page.locator(".surname")).toHaveCSS("clip-path","none");
+        await expect(page.locator(".hero-visual")).toHaveCSS("opacity","1");
+    }
 });
 
 test("Assembly, shared voice core and microphone consent", async ({page}, info) => {

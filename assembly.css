@@ -110,3 +110,14 @@ html:is([data-quality=economy],[data-quality=lite]) :is(.navbar,.glass,.secondar
 #voice:not([data-active]) #orb::before,#voice:not([data-active]) #orb::after {animation-play-state:paused}
 #quality {min-height:44px}
 @media(max-height:480px){#voice #orb {display:none} #voice[open] {gap:5px} #voice #transcript {min-height:4em}}
+
+/* Limit expensive continuous effects only while a lightweight build is active. */
+html[data-assembling=light] :is(.navbar,#assembly,.floating-card,.secondary-btn) {
+    backdrop-filter:none;
+}
+html[data-assembling=light] .hero :is(.lab-mist,.lab-window,.orbit,.profile-ring,.profile-container),
+html[data-assembling=light] .hero .profile-container::before,
+html[data-assembling=light] .hero .profile-container::after {
+    animation-play-state:paused;
+}
+html[data-assembling=light] .assembly-particles {display:none}

@@ -28,7 +28,7 @@ export function decode(element) {
         element.classList.remove("decoding");
         delete element.dataset.glyphs;
     }
-    gsap.to(progress, {
+    return gsap.to(progress, {
         step: 10, duration: .45, ease: "none",
         onUpdate() {
             const step = Math.floor(progress.step);

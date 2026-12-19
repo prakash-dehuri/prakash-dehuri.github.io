@@ -42,6 +42,7 @@ function initializePortfolio() {
 
     initialized = true;
 
+    let bootScene;
     // Give the portrait and hero text priority over the optional WebGL layer.
     if (window.WebGL2RenderingContext) {
         const visible = new Set();
@@ -54,11 +55,12 @@ function initializePortfolio() {
         let booted = false;
         const observer = new IntersectionObserver(entries => {
             for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
-            if (booted || visible.has(document.querySelector(".core-view"))) loadScene();
+            if (booted || [...visible].some(view => view.id !== "neural-background")) loadScene();
         });
         // Let the first paint and the portrait decode finish before compiling shaders.
         const portrait = document.querySelector(".profile-photo");
-        portrait.decode().catch(()=>{}).finally(()=>{
+        const decoded = portrait.decode().catch(()=>{});
+        bootScene = () => decoded.then(()=>{
             const boot = () => { booted = true; loadScene(); };
             if (window.requestIdleCallback) requestIdleCallback(boot,{timeout:650});
             else requestAnimationFrame(boot);
@@ -69,7 +71,22 @@ function initializePortfolio() {
             .forEach(view => observer.observe(view));
     }
 
-    setupAssembly(() => { profileReady = true; });
+    // Keep shader compilation off the first build. Explicit 3D requests bypass this.
+    function assemblyState(active) {
+        profileReady = !active;
+        if (!active && bootScene) {
+            bootScene();
+            bootScene = null;
+        }
+    }
+    setupTextReveals();
+    try {
+        setupAssembly(assemblyState);
+    } catch (error) {
+        assemblyState(false);
+        dispatchEvent(new Event("skip-reveals"));
+        console.error("Assembly setup failed", error);
+    }
 }
 
 initializePortfolio();
@@ -393,7 +410,6 @@ gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
 // 08. FUTURISTIC SCROLL REVEAL
 // ========================================
 
-setupTextReveals();
 
 // Avatar effects share the existing GSAP ticker. CSS handles the idle loops.
 const avatar = document.querySelector(".avatar");
