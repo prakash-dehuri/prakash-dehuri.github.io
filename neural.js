@@ -15,6 +15,7 @@ function initNeuralNetwork() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coreView = document.querySelector(".core-view");
     const orb = document.querySelector("#orb");
+    const quality = document.documentElement.dataset;
     const panel = coreView.closest(".energy-core");
 
     // SCENE
@@ -35,7 +36,7 @@ function initNeuralNetwork() {
     try {
         renderer = new THREE.WebGLRenderer({
             alpha: true,
-            antialias: true
+            antialias: false
         });
     } catch (error) {
         console.warn("WebGL unavailable:", error);
@@ -48,7 +49,7 @@ function initNeuralNetwork() {
     // NEURAL PARTICLES
     // =====================================
 
-    const particleCount = mobile ? 90 : 180;
+    const particleCount = mobile ? 76 : 144;
 
     const positions = new Float32Array(
         particleCount * 3
@@ -175,8 +176,8 @@ function initNeuralNetwork() {
     const waveGeometry = new THREE.PlaneGeometry(
         40,
         25,
-        mobile ? 30 : 65,
-        mobile ? 20 : 40
+        mobile ? 22 : 42,
+        mobile ? 14 : 26
     );
 
     const waveMaterial = new THREE.MeshBasicMaterial({
@@ -227,6 +228,7 @@ function initNeuralNetwork() {
     let heroTime = 0;
     let frame = null;
     let lastFrame = 0;
+    let samples = 0, elapsedTotal = 0;
 
     function render(delta) {
         if (active === coreView || active === orb) {
@@ -242,16 +244,30 @@ function initNeuralNetwork() {
         const elapsed = now - lastFrame;
         // Share the mobile frame budget between the hero and the Energy Core.
         // Rotation and waves use elapsed time, so their speed stays the same.
-        if (compactScreen.matches && elapsed < 1000 / 30 - 1) return;
+        const auto = quality.mode === "auto";
+        const interval = quality.quality === "economy" ? (active === container ? 66 : 50) : auto && compactScreen.matches ? 33 : 16;
+        if (elapsed < interval-1) return;
         lastFrame = now;
+        if (auto && quality.quality === "balanced" && elapsed < 1500) {
+            elapsedTotal += elapsed;
+            if (++samples >= 12 || elapsedTotal >= 500) {
+                if (elapsedTotal / samples > (compactScreen.matches ? 46 : 27)) {
+                    quality.quality = "economy";
+                    resize();
+                    return;
+                }
+                samples = elapsedTotal = 0;
+            }
+        }
         render(Math.min(elapsed / 1000, .05));
     }
 
     function syncRendering() {
         cancelAnimationFrame(frame);
         frame = null;
-        const visible = active && !document.hidden;
-        const playing = visible && (active === coreView ? !core.paused : !motion.matches);
+        const visible = active && !document.hidden && quality.quality !== "lite";
+        // The assistant uses one still frame with CSS rings, never a second render loop.
+        const playing = visible && active !== orb && (active === coreView ? !core.paused : !motion.matches);
         panel.classList.toggle("is-playing", !!playing && active === coreView);
         if (!visible) return;
         render(0);
@@ -263,11 +279,16 @@ function initNeuralNetwork() {
 
     let bufferWidth, bufferHeight, bufferRatio;
     function resize() {
-        if (!active) return;
+        if (!active || quality.quality==="lite") return syncRendering();
         const width = active.clientWidth;
         const height = active.clientHeight;
         if (!width || !height) return;
-        const ratio = Math.min(window.devicePixelRatio, compactScreen.matches ? 1.25 : 1.5);
+        const ultra = quality.quality === "ultra", low = quality.quality === "economy";
+        const ratio = Math.min(window.devicePixelRatio, ultra ? 1.5 : low ? .45 : .8);
+        const fraction = ultra ? 1 : low ? .32 : .65;
+        particleGeometry.setDrawRange(0,Math.floor(particleCount*fraction));
+        lineGeometry.setDrawRange(0,2*Math.floor(linePositions.length/6*fraction));
+        wave.visible = !low;
         if (width !== bufferWidth || height !== bufferHeight || ratio !== bufferRatio) {
             renderer.setDrawingBufferSize(width, height, ratio);
             bufferWidth = width;
@@ -287,12 +308,12 @@ function initNeuralNetwork() {
         if (entries.some(entry => entry.target === active)) resize();
     });
     const visibleViews = new Set();
-    const observer = new IntersectionObserver(entries => {
+    function selectView(entries = []) {
         for (const entry of entries) {
             if (entry.isIntersecting) visibleViews.add(entry.target);
             else visibleViews.delete(entry.target);
         }
-        const next = visibleViews.has(orb) ? orb : visibleViews.has(coreView) ? coreView : visibleViews.has(container) ? container : null;
+        const next = quality.quality==="lite" ? null : visibleViews.has(orb) ? orb : visibleViews.has(coreView) ? coreView : visibleViews.has(container) ? container : null;
         if (next === active) return;
         active = next;
         if (!active) {
@@ -304,6 +325,30 @@ function initNeuralNetwork() {
         }
         if (renderer.domElement.parentNode !== active) active.appendChild(renderer.domElement);
         resize();
+    }
+    const observer = new IntersectionObserver(selectView);
+    addEventListener("qualitychange",()=>{
+        samples = elapsedTotal = 0;
+        selectView();
+        resize();
+        if (quality.quality==="lite") {
+            renderer.domElement.remove();
+            renderer.setDrawingBufferSize(1,1,1);
+            bufferWidth = 0;
+        }
+    });
+    addEventListener("pagehide",event=>{
+        if (event.persisted) return;
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        sizes.disconnect();
+        for (const mesh of [particles,neuralLines,wave]) {
+            mesh.geometry.dispose();
+            mesh.material.dispose();
+        }
+        core?.dispose();
+        particleMaterial.map.dispose();
+        renderer.dispose();
     });
     for (const view of [container, coreView, orb]) {
         observer.observe(view);
@@ -324,6 +369,14 @@ function initNeuralNetwork() {
 
         // PlaneGeometry stores a regular grid, so each column and row
         // needs just one sine or cosine calculation per frame.
+        if (wave.visible) updateWave(time);
+        camera.position.x += (mouseX * .7 - camera.position.x) * .025;
+        camera.position.y += (3 + mouseY * .4 - camera.position.y) * .025;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+    }
+
+    function updateWave(time) {
         for (let col = 0; col < columns; col++) {
             heights[col] = Math.sin(waveVertices.getX(col) * 0.45 + time * 0.8) * 0.8;
         }
@@ -334,17 +387,6 @@ function initNeuralNetwork() {
             }
         }
         waveVertices.needsUpdate = true;
-
-        camera.position.x +=
-            (mouseX * 0.7 - camera.position.x) * 0.025;
-
-        camera.position.y +=
-            (3 + mouseY * 0.4 - camera.position.y) * 0.025;
-
-        camera.lookAt(0, 0, 0);
-
-        renderer.render(scene, camera);
-
     }
 
 }

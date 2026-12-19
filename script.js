@@ -3,7 +3,8 @@ import { setupAssembly } from "./assembly.js";
 import { gsap } from "gsap";
 import { setupGallery } from "./gallery.js";
 import { setupIdentity } from "./identity.mjs";
-import { setupTextReveals } from "./text-motion.js";
+import { decode, setupTextReveals } from "./text-motion.js";
+import "./quality.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -25,7 +26,6 @@ const desktopPointer = window.matchMedia(
 const hero = document.querySelector(".hero");
 setupIdentity({ gsap, ScrollTrigger });
 setupGallery({ gsap, ScrollTrigger, reduceMotion, desktopPointer });
-const loader = document.getElementById("loader");
 const heroVisual = document.querySelector(".hero-visual");
 
 
@@ -42,15 +42,28 @@ function initializePortfolio() {
 
     initialized = true;
 
-    loader?.classList.add("hide");
-
     // Give the portrait and hero text priority over the optional WebGL layer.
     if (window.WebGL2RenderingContext) {
-        const observer = new IntersectionObserver(entries => {
-            if (!entries.some(entry => entry.isIntersecting)) return;
+        const visible = new Set();
+        function loadScene() {
+            if (!visible.size || document.documentElement.dataset.quality === "lite") return;
             observer.disconnect();
+            removeEventListener("qualitychange",loadScene);
             import("./neural.js").catch(error => console.warn("Neural background unavailable", error));
+        }
+        let booted = false;
+        const observer = new IntersectionObserver(entries => {
+            for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+            if (booted || visible.has(document.querySelector(".core-view"))) loadScene();
         });
+        // Let the first paint and the portrait decode finish before compiling shaders.
+        const portrait = document.querySelector(".profile-photo");
+        portrait.decode().catch(()=>{}).finally(()=>{
+            const boot = () => { booted = true; loadScene(); };
+            if (window.requestIdleCallback) requestIdleCallback(boot,{timeout:650});
+            else requestAnimationFrame(boot);
+        });
+        addEventListener("qualitychange",loadScene);
         // A deep link to #agents may never pass through the hero.
         document.querySelectorAll("#neural-background, .core-view, #orb")
             .forEach(view => observer.observe(view));
@@ -131,6 +144,7 @@ function updateTyping() {
 
 new IntersectionObserver(([entry]) => {
     heroVisible = entry.isIntersecting;
+    hero.classList.toggle("offscreen",!heroVisible);
     updateTyping();
 }).observe(hero);
 motionPreference.addEventListener("change", updateTyping);
@@ -148,7 +162,7 @@ if (!reduceMotion && desktopPointer) {
     const tilt = gsap.quickTo(title, "rotationX", { duration: .5 });
     const turn = gsap.quickTo(title, "rotationY", { duration: .5 });
     hero.addEventListener("pointermove", event => {
-        if (event.pointerType === "touch") return;
+        if (event.pointerType === "touch" || motionPreference.matches || document.documentElement.dataset.quality === "lite") return;
         const rect = hero.getBoundingClientRect();
         tilt((.5 - (event.clientY - rect.top) / rect.height) * 10);
         turn(((event.clientX - rect.left) / rect.width - .5) * 14);
@@ -343,11 +357,19 @@ if (
 
 gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
 
+    const floats = gsap.timeline({paused:true});
+    function sync() {
+        floats.paused(!heroVisible || document.hidden || document.documentElement.dataset.quality==="lite");
+    }
+    document.addEventListener("visibilitychange",sync);
+    const visibility = new IntersectionObserver(sync);
+    visibility.observe(hero);
+    addEventListener("qualitychange",sync);
     gsap.utils.toArray(".floating-card")
 
         .forEach((card, index) => {
 
-            gsap.to(card, {
+            floats.to(card, {
 
                 y: -15,
 
@@ -359,12 +381,11 @@ gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
 
                 ease: "sine.inOut",
 
-                delay: index * 0.3
-
-            });
+            },index * .3);
 
         });
 
+    return () => { visibility.disconnect(); document.removeEventListener("visibilitychange",sync); removeEventListener("qualitychange",sync); };
 });
 
 
@@ -892,7 +913,7 @@ document.querySelectorAll("img")
 
             console.warn(
                 "Image could not load:",
-                image.getAttribute("src")
+                image.currentSrc || image.getAttribute("src")
             );
 
         }

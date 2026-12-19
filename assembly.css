@@ -7,7 +7,7 @@
 #assembly {position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:16px;z-index:1090;border-radius:22px;padding:3px}
 #assembly button,#voice :is(button,select,input:not([type=checkbox])) {
     background:#211a20;color:inherit;border:1px solid #ffffff29;border-radius:20px;
-    font:inherit;padding:8px 12px;min-height:38px;cursor:pointer
+    font:inherit;padding:8px 12px;min-height:44px;cursor:pointer
 }
 #assembly button {background:transparent;border-color:transparent;font-size:12px}
 #assembly #activate,#voice form button,#voice [aria-pressed=true] {background:#aa0c2d;font-weight:700}
@@ -25,11 +25,20 @@ body:has(.spark) {overflow-x:clip}
 .wiring {outline:1px solid #ff627a;outline-offset:-2px;
     background-image:linear-gradient(#ff315630 1px,transparent 1px),linear-gradient(90deg,#ff315630 1px,transparent 1px);
     background-size:18px 18px;animation:solidify .7s both}
-@keyframes solidify {from {filter:brightness(2) saturate(0);box-shadow:inset 0 0 40px #ff1744} to {filter:none}}
+@keyframes solidify {from {opacity:.62} to {opacity:1}}
 .profile-container:has(.wiring):after,#orb:after {content:"";position:absolute;inset:0;height:2px;
     background:#fff;box-shadow:0 0 10px 4px #ff1744,0 -15px 38px 12px #ff174477;z-index:8;
     animation:sweep .92s ease-out both;pointer-events:none}
-@keyframes sweep {to {top:100%}}
+@keyframes sweep {to {transform:translateY(var(--sweep-distance,300px))}}
+#orb {--sweep-distance:min(14dvh,118px)}
+.hero.offscreen *,.hero.offscreen *:before,.hero.offscreen *:after {animation-play-state:paused!important}
+html[data-quality=lite] .hero :is(.lab-window,.profile-ring,.profile-container,.profile-container::before,.profile-container::after),
+html[data-quality=lite] .connection-grid::before {animation:none}
+html[data-quality=economy] :is(.lab-window,.lab-telemetry,.lab-mist,.orbit,.profile-ring,.profile-container) {animation-play-state:paused}
+html:is([data-quality=economy],[data-quality=lite]) :is(.navbar,.glass,.secondary-btn,.floating-card,#assembly,#voice) {backdrop-filter:none}
+@media (max-width:767px) {
+    .navbar,#assembly,#voice {backdrop-filter:none}
+}
 .resume {padding:24px;line-height:1.7;border-radius:18px;margin-top:24px}
 .resume summary {cursor:pointer;color:#ff839a}
 .resume h3 {margin-top:18px}
@@ -49,6 +58,38 @@ body:has(.spark) {overflow-x:clip}
 #orb:after {animation:sweep 3s linear infinite}
 @keyframes spinAI {to {transform:rotate(360deg)}}
 #orb canvas {width:100%;height:100%}
+#quality {
+    border-radius:16px; border:1px solid #ff456577; color:#fff;
+    background:#1c1016; padding:8px; font:600 12px "Space Grotesk",sans-serif;
+}
+@media (min-width:851px) and (max-width:1120px) {
+    header.navbar {gap:10px;padding-inline:2%}
+    header .nav-links {gap:10px}
+    header .nav-links a {font-size:12px}
+    header .hire-btn {padding-inline:12px}
+}
+@media (max-width:850px) {
+    #quality {margin-left:auto}
+    #navLinks {overflow-y:auto;max-height:calc(100dvh - 70px)}
+}
+[data-quality=lite] :is(#neural-background canvas,.core-view canvas,#orb canvas,.core-toggle,#core-hint,.lab-mist,.ai-scanner,.orbit) {display:none}
+[data-quality=lite] :is(.lab-window,.profile-ring,.tech-track,.connection-grid::before) {animation:none}
+[data-quality=lite] #neural-background {
+    background:radial-gradient(circle,#ff174450 1px,transparent 2px) 0 0/78px 70px;
+}
+.core-view:not(:has(canvas)),[data-quality=lite] .core-view {
+    background:radial-gradient(circle,#ffd4df 0,#ed1646 5%,#630c2a 16%,transparent 17%,#ff174480 18%,transparent 19%,transparent 25%,#ff174460 26%,transparent 27%);
+}
+#voice #orb {width:min(14dvh,118px)}
+#voice #heard {overflow-wrap:anywhere;color:#ffb4c3;max-height:4em;overflow:auto}
+#heard:empty {display:none}
+#speech-options {width:100%;cursor:pointer}
+#speech-options[open] {display:grid;gap:6px}
+#speaker {width:100%;min-width:0}
+#speech-options label {display:flex;justify-content:space-between}
+#voice .controls:first-child {position:sticky;top:-18px;background:#150b10;z-index:2}
+#transcript .source {color:#ff9cb0;font-size:12px;display:block}
+#voice .controls {min-width:0}
 #wave {width:100%;height:26px;flex:none}
 #phase {text-align:center;color:#ff8499;font:12px monospace;letter-spacing:.15em}
 #transcript {flex:1 0 110px;max-height:24dvh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}
@@ -65,3 +106,7 @@ body:has(.spark) {overflow-x:clip}
     #voice {inset:auto 8px 8px;width:calc(100% - 16px);padding:12px}
 }
 @media(prefers-reduced-motion:reduce){#orb:before,#orb:after {animation:none}}
+
+#voice:not([data-active]) #orb::before,#voice:not([data-active]) #orb::after {animation-play-state:paused}
+#quality {min-height:44px}
+@media(max-height:480px){#voice #orb {display:none} #voice[open] {gap:5px} #voice #transcript {min-height:4em}}

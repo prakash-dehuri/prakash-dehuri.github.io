@@ -50,7 +50,7 @@ function plasma(mobile) {
             }
         `
     });
-    return new THREE.Mesh(new THREE.SphereGeometry(1.07, mobile ? 40 : 64, 32), material);
+    return new THREE.Mesh(new THREE.SphereGeometry(1.07, mobile ? 28 : 44, 24), material);
 }
 
 // Pack the concentric traces, graduated ticks and tapering arcs into a
@@ -184,7 +184,7 @@ export function createEnergyCore(panel, map, mobile, reduced, refresh) {
     scene.add(system);
 
     const dust = [];
-    for (let i = 0; i < (mobile ? 150 : 410); i++) {
+    for (let i = 0; i < (mobile ? 100 : 240); i++) {
         const a = Math.random() * Math.PI * 2;
         const r = 1.35 + Math.random() ** 2 * 3.1;
         dust.push(Math.cos(a) * r, Math.sin(a) * r * .68, (Math.random() - .5) * 3);
@@ -214,6 +214,12 @@ export function createEnergyCore(panel, map, mobile, reduced, refresh) {
     let pitch = 0;
 
     const core = {
+        dispose() {
+            scene.traverse(node=>{
+                node.geometry?.dispose();
+                node.material?.dispose();
+            });
+        },
         get paused() { return model.paused; },
         set paused(value) {
             model.paused = value;

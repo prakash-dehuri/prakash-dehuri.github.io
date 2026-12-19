@@ -58,7 +58,9 @@
         }
     </script>
 
+    <link rel="preload" href="./assets/crimson-lab.svg" as="image">
     <link rel="stylesheet" href="./style.css">
+    <link rel="preload" href="/fonts/syne/syne-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="./gallery.css">
     <link rel="stylesheet" href="./identity.css">
     <noscript>
@@ -96,24 +98,7 @@
         </defs>
     </svg>
 
-    <!-- =====================================
-         01. CINEMATIC PRELOADER
-    ====================================== -->
-
-    <div class="loader" id="loader" style="display:none" aria-hidden="true">
-
-        <div class="loader-content">
-
-            <div class="loader-title">PD<span>.</span></div>
-
-            <p>Loading portfolio…</p>
-
-            <div class="loader-line"></div>
-
-        </div>
-
-    </div>
-
+    <div id="loader" hidden aria-hidden="true"></div>
 
     <!-- =====================================
          02. GLOBAL BACKGROUND
@@ -132,7 +117,7 @@
 
     <header class="navbar">
 
-        <a href="#home" class="logo" aria-label="Prakash Dehuri home">
+        <a href="#home" class="logo" aria-label="PD. Prakash Dehuri home">
             PD<span>.</span>
         </a>
 
@@ -160,6 +145,9 @@
 
         </a>
 
+        <select id="quality" aria-label="Rendering quality" hidden>
+            <option value="auto">AUTO</option><option value="lite">LITE</option><option value="ultra">ULTRA</option>
+        </select>
         <button class="menu-btn"
                 id="menuBtn"
                 aria-label="Toggle navigation"
@@ -233,7 +221,7 @@
 
                 <h1 class="hero-title" aria-label="Prakash Dehuri">
 
-                    <span class="given-name">PRAKASH</span><br>
+                    <span class="given-name" aria-hidden="true">PRAKASH</span><br>
 
                     <span class="surname">DEHURI.</span>
 
@@ -326,7 +314,7 @@
 
                     <!-- ORIGINAL PROFILE PHOTO -->
 
-                    <img src="./assets/profile.png"
+                    <img src="./assets/profile.png" srcset="./assets/profile.webp"
                          alt="Professional portrait of Prakash Dehuri"
                          width="1145" height="1374"
                          class="profile-photo"
@@ -434,7 +422,7 @@
             <div class="about-grid">
                 <div class="profile-panel glass" data-tilt>
                     <div class="profile-row">
-                        <img src="./assets/profile.png" alt="Prakash Dehuri" width="96" height="96" loading="lazy">
+                        <img src="./assets/profile.png" srcset="./assets/profile.webp" alt="Prakash Dehuri" width="96" height="96" loading="lazy">
                         <div>
                             <h3>Prakash Dehuri</h3>
                             <strong>AI &amp; ML Enthusiast</strong>
@@ -986,7 +974,7 @@
 
     <footer>
 
-        <a href="#home" class="logo" aria-label="Prakash Dehuri home">
+        <a href="#home" class="logo" aria-label="PD. Prakash Dehuri home">
 
             PD<span>.</span>
 
@@ -1025,7 +1013,7 @@
         <p></p>
         <form method="dialog">
             <button autofocus>Cancel</button>
-            <a target="_blank" rel="noopener noreferrer"></a>
+            <a href="#connections" target="_blank" rel="noopener noreferrer"></a>
         </form>
     </dialog>
     <dialog id="voice" aria-labelledby="voiceTitle">
@@ -1035,12 +1023,19 @@
         <div id="orb" aria-hidden="true"></div>
         <canvas id="wave" width="320" height="32" aria-hidden="true"></canvas>
         <output id="phase">Idle</output>
+        <output id="heard" aria-label="Live transcription"></output>
         <div id="transcript" role="log" aria-label="PRAKASH AI conversation" tabindex="0"></div>
         <form id="ask"><input aria-label="Message PRAKASH AI" placeholder="Try “show projects”" required maxlength="600" autocomplete="off"><button>Send</button></form>
         <div class="controls">
             <select id="language" aria-label="Voice language"><option value="">Auto</option><option value="en-IN">English</option><option value="bn-IN">বাংলা</option><option value="hi-IN">हिन्दी</option></select>
             <button id="mic">Start mic</button><button id="stopVoice">Stop speaking</button>
             <label><input type="checkbox" id="silent"> Mute</label>
+            <label><input type="checkbox" id="conversation"> Continue after replies</label>
+            <details id="speech-options"><summary>Voice settings</summary>
+                <select id="speaker" aria-label="Speaking voice"><option value="">Match language</option></select>
+                <label>Rate <input type="range" id="rate" min=".6" max="1.6" step=".1" value="1"></label>
+                <label>Volume <input type="range" id="volume" min="0" max="1" step=".1" value="1"></label>
+            </details>
             <label><input type="checkbox" id="wake"> Require “Hey Prakash”</label>
             <label><input type="checkbox" id="narrate"> Narrate simulation</label>
         </div>

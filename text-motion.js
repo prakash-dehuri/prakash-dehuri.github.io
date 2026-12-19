@@ -13,7 +13,7 @@ const excluded = [
 ].join(",");
 
 export function splitText(element, type = "words") {
-    return SplitText.create(element, { type, tag: "i", aria: "auto" });
+    return SplitText.create(element, { type, tag: "i", aria: element.hasAttribute("aria-hidden") ? "none" : "auto" });
 }
 
 // Only a decorative overlay changes. The real name, accessible label and width stay stable.

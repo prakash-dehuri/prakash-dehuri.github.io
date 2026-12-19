@@ -44,6 +44,71 @@ test.afterEach(async ({ page }) => {
     expect(errors.get(page)).toEqual([]);
 });
 
+test("Quality selection changes the buffer, persists and avoids WebGL in LITE",async ({page})=>{
+    const control = page.locator("#quality");
+    const canvas = page.locator("#neural-background canvas");
+    await expect(control).toHaveValue("auto");
+    await expect(canvas).toBeVisible();
+    const width = await canvas.evaluate(node=>node.width);
+    await control.selectOption("ultra");
+    await expect.poll(()=>canvas.evaluate(node=>node.width)).toBeGreaterThan(width);
+    await control.selectOption("lite");
+    await expect(canvas).toBeHidden();
+    await page.reload();
+    await expect(control).toHaveValue("lite");
+    expect(await page.evaluate(()=>performance.getEntriesByType("resource").some(e=>/\/(neural|three-core)[.-]/.test(e.name)))).toBe(false);
+    await control.selectOption("auto");
+    await expect(canvas).toBeVisible();
+    await expect(page.locator("#neural-background canvas,.core-view canvas,#orb canvas")).toHaveCount(1);
+    await page.locator(".surname").dispatchEvent("mouseenter");
+});
+
+test("Mocked speech separates recognition and playback in three languages",async ({page})=>{
+    await page.evaluate(()=>{
+        window.audioEvents=[];
+        window.AudioContext=undefined;
+        navigator.mediaDevices.getUserMedia=async()=>({getTracks:()=>[{stop:()=>audioEvents.push("released")}]});
+        window.SpeechRecognition=class {
+            start(){window.rec=this;audioEvents.push("listen "+this.lang);}
+            abort(){audioEvents.push("abort");}
+        };
+        Object.defineProperty(window,"speechSynthesis",{value:{
+            getVoices:()=>[],cancel(){audioEvents.push("cancel");},
+            speak(msg){window.msg=msg;audioEvents.push("speak "+msg.lang);}
+        }});
+        window.say=(text,isFinal)=>rec.onresult({resultIndex:0,results:[{0:{transcript:text},isFinal}]});
+    });
+    await page.locator("#activate").click();
+    for (const [language,text] of [["bn-IN","প্রকাশ কে"],["hi-IN","प्रकाश कौन"],["en-IN","Who is Prakash?"]]) {
+        await page.locator("#language").selectOption(language);
+        await page.locator("#mic").click();
+        await expect(page.locator("#phase")).toHaveText("Listening");
+        await page.evaluate(t=>say(t,false),text);
+        await expect(page.locator("#heard")).toHaveText(text);
+        await page.evaluate(t=>say(t,true),text);
+        await expect(page.locator("#phase")).toHaveText("Speaking");
+        expect(await page.evaluate(()=>audioEvents.slice(-4))).toEqual(["listen "+language,"abort","released","speak "+language]);
+        await page.evaluate(()=>msg.onend());
+        await expect(page.locator("#phase")).toHaveText("Idle");
+    }
+    await page.locator("#conversation").check();
+    await expect(page.locator("#phase")).toHaveText("Listening");
+    await page.evaluate(()=>say("Who is Prakash?",true));
+    await expect(page.locator("#phase")).toHaveText("Speaking");
+    await page.evaluate(()=>msg.onend());
+    await expect(page.locator("#phase")).toHaveText("Listening");
+    await page.evaluate(()=>rec.onerror({error:"network"}));
+    await expect(page.locator("#conversation")).not.toBeChecked();
+    await expect(page.locator("#phase")).toHaveText("Error");
+    const input=page.locator("#ask input");
+    await input.fill("Could you please switch to lite mode?");
+    await input.press("Enter");
+    await expect(page.locator("#quality")).toHaveValue("lite");
+    await input.fill("Can you show me your projects?");
+    await input.press("Enter");
+    await expect(page.locator("#projects")).toBeInViewport();
+});
+
 test("Digital Connections and confirmed social commands", async ({page,context},info) => {
     for (const group of [".hero-socials","#connections","#contact","footer"]) {
         const links = page.locator(group+" .social-link");
@@ -152,16 +217,16 @@ test("new text inherits cinematic reveals without animating live or opted-out co
 
 test("tablet portrait and landscape breakpoints", { tag: "@responsive" }, async ({ page }, info) => {
     const sizes = {
-        desktop: [1280, 1100], tablet: [1000, 851, 850, 820, 768],
-        mobile: [620, 390, 375], reduced: [360, 320]
+        desktop: [1920, 1440, 1366, 1280, 1100], tablet: [1024, 1000, 851, 850, 820, 768],
+        mobile: [844, 620, 430, 390, 375, 360, 320], reduced: [360, 320]
     };
     await page.evaluate(() => document.fonts.ready);
     for (const width of sizes[info.project.name]) {
-        await page.setViewportSize({ width, height: 900 });
+        await page.setViewportSize({ width, height: width===844 ? 390 : 900 });
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         const overflow = await page.evaluate(() => {
             const targets = document.querySelectorAll(
-                ".navbar,.hero-title,.hero-buttons,.profile-panel,.academic-grid,.performance,.filters,.project-tags,.timeline,.contact-buttons,.interests,footer");
+                "html,body,.navbar,.hero-title,.hero-buttons,.profile-panel,.academic-grid,.performance,.filters,.project-tags,.timeline,.contact-buttons,.interests,footer");
             return [...targets].filter(el => el.scrollWidth > el.clientWidth + 2).map(el => el.className || el.tagName);
         });
         expect(overflow, "Horizontal overflow at " + width + "px").toEqual([]);
@@ -169,6 +234,8 @@ test("tablet portrait and landscape breakpoints", { tag: "@responsive" }, async 
 });
 
 test("UTM cleanup preserves query encoding, fragments and browser history", async ({ page, baseURL }) => {
+    // Finish the initial route's deferred imports before replacing its document.
+    await expect(page.locator("#neural-background canvas")).toBeVisible();
     await page.addInitScript(() => {
         history.replaceState({ section: "about" }, "");
         window.initialHistoryLength = history.length;

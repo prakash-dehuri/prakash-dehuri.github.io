@@ -1,5 +1,4 @@
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { decode, splitText } from "./text-motion.js";
 import "./assembly.css";
 import "./connections.css";
@@ -42,7 +41,7 @@ export function setupAssembly(ready) {
     magneticIcons();
     const dock = find("#assembly"), terminal = find("#terminal");
     const replay = find("#replay"), skip = find("#skipBuild");
-    const live = new Set(), triggers = new Set();
+    const live = new Set();
     let seen, hide, current, letters;
     const deferred = new IntersectionObserver(entries=>{
         for (const {target,isIntersecting} of entries) {
@@ -50,7 +49,7 @@ export function setupAssembly(ready) {
             deferred.unobserve(target);
             assemble(target);
         }
-    });
+    }, {rootMargin:"100px 0px"});
     dock.hidden = false;
 
     function stage(name) {
@@ -61,27 +60,36 @@ export function setupAssembly(ready) {
     function assemble(root, hero = false) {
         if (!root.isConnected || motion.matches || skip.hidden) return;
         const name = hero ? "Initializing portfolio" : stages[root.closest("section")?.id] || root.localName;
-        const nodes = [root, ...root.querySelectorAll(selector)].filter(el =>
+        const lite = ["lite","economy"].includes(document.documentElement.dataset.quality);
+        const candidates = hero ? [...document.querySelectorAll(".background-grid,header :is("+selector+"),#home :is("+selector+")")] :
+            [root,...root.querySelectorAll(selector)];
+        const nodes = candidates.filter(el =>
             el.matches(selector) && !el.matches(".social-mark") && !seen.has(el) && !el.closest(excluded) &&
-            (!hero || el.closest("header,#home,.background-grid")));
+            !el.matches("header a,header button,.anime-background,.ai-scanner,.hero-description,.section h2,.section h3,.section p,.avatar-portrait,.profile-panel,.facts>div,.timeline details,.interests li"));
         if (!hero && !nodes.length) return;
         clearTimeout(hide);
         terminal.hidden = false;
+        const progress = terminal.querySelector("progress"), output = terminal.querySelector("output");
+        let percent = -1;
         const tl = gsap.timeline({defaults:{ease:"power2.out",duration:.55},
             onUpdate() {
                 if (current !== tl) return;
-                terminal.querySelector("progress").value = tl.progress();
-                terminal.querySelector("output").value = Math.round(tl.progress()*100)+"%";
+                const next = Math.round(tl.progress()*100);
+                if (next === percent) return;
+                percent = next;
+                progress.value = next / 100;
+                output.value = next+"%";
             },
             onComplete() {
                 live.delete(tl);
                 if (hero) ready();
                 if (current !== tl) return;
                 stage(hero ? "Identity ready" : root.matches("footer") ? "Portfolio assembly complete" : name+" ready");
-                hide = setTimeout(() => { terminal.hidden = true; }, 950);
+                hide = setTimeout(() => { terminal.hidden = true; }, 450);
             }
         });
         current = tl;
+        tl.timeScale(lite ? 1.9 : 1.32);
         live.add(tl);
         stage(name);
         if (hero) {
@@ -93,11 +101,12 @@ export function setupAssembly(ready) {
                   stagger:.055,duration:.72,clearProps:"transform,opacity"},.53)
               .fromTo(".surname",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",ease:"steps(7)",clearProps:"clipPath"},.86)
               .call(decode,[find(".surname")],1)
-              .call(() => stage("Scanning portrait"),[],1.43);
+              .call(() => stage("Scanning portrait"),[],.52);
             const desc = splitText(find(".hero-description"));
             tl.from(desc.words,{y:24,opacity:0,stagger:.018,duration:.46,onComplete:()=>desc.revert()},1.1);
         }
         const times = new Map(), counts = {};
+        const bursts = [];
         const later = new Set();
         for (const el of nodes) {
             const group = el.closest("article,.glass,.timeline>*,.performance,.energy-core");
@@ -117,11 +126,15 @@ export function setupAssembly(ready) {
             let start = Math.max((times.get(parent) ?? -.13)+.13, Math.min(order,10)*.042);
             if (hero) {
                 if (el.closest("header")) start += .12;
-                else if (el.closest(".hero-buttons,.hero-socials")) start += 1.1;
-                else if (el.closest(".hero-visual") && kind !== "scene") start = Math.max(start,kind==="scan"?1.37:.87);
+                else if (el.closest(".hero-buttons,.hero-socials")) start += .55;
+                else if (el.closest(".hero-visual") && kind !== "scene") start = Math.max(start,kind==="scan" ? .34 : .16);
                 else if (kind==="copy") start += el.id==="typingText"?1:.24;
             }
             times.set(el,start);
+            if (lite || el.matches("a,button,summary") && kind!=="social") {
+                tl.from(el,{opacity:.4,duration:.2,clearProps:"opacity"},start);
+                continue;
+            }
             if (kind === "social") {
                 tl.fromTo(el,{transformPerspective:600,rotationY:-72},
                     {rotationY:0,duration:.52,clearProps:"transform"},start);
@@ -130,12 +143,17 @@ export function setupAssembly(ready) {
                     {transformPerspective:450,rotationY:-105,rotationX:42,scale:.2,opacity:0},
                     {rotationY:0,rotationX:0,scale:1,opacity:1,duration:.68,ease:"back.out(1.5)",clearProps:"transform,opacity"},
                     start+.08);
-                if (el.closest(".connection-grid")) sparks(tl,el,start);
+                if (el.closest(".connection-grid")) bursts.push([el,start]);
+                continue;
             }
             const frame = kind==="frame", scan = kind==="scan";
-            const vertical = scan || kind==="scene";
+            if (!scan && !frame) {
+                tl.from(el,{opacity:.2,duration:.32,clearProps:"opacity"},start);
+                continue;
+            }
+            const vertical = scan;
             const from = vertical ? "inset(0 0 100% 0)" : "inset(0 100% 0 0)";
-            const duration = scan ? .92 : frame ? .72 : kind==="control" ? .32 : .54;
+            const duration = scan ? .38 : .42;
             // Keep layout coordinates stable while the face rotates into view.
             tl.fromTo(el, {clipPath:from, ...(frame && {rotationX:-26})},
                 {clipPath:"inset(0 0% 0% 0)",duration,
@@ -144,22 +162,31 @@ export function setupAssembly(ready) {
                  onStart:()=>{ if(frame || scan) el.classList.add("wiring"); },
                  onComplete:()=>el.classList.remove("wiring")},start);
             if (frame || el.matches("h2,.hero-visual")) {
-                if (el.clientWidth && order < 6) sparks(tl,el,start);
+                if (order < 6) bursts.push([el,start]);
             }
         }
-        if (hero) sparks(tl,find(".given-name"),.39);
+        if (hero) bursts.push([find(".given-name"),.39]);
+        // Read all positions before inserting any particles.
+        if (!lite) {
+            const bounds = bursts.map(([el])=>el.getBoundingClientRect());
+            bursts.forEach(([,start],i)=>sparks(tl,bounds[i],start));
+        }
     }
 
-    function sparks(tl,el,start) {
-        const box = el.getBoundingClientRect();
-        const points = Array.from({length:innerWidth<650?6:12},(_,i)=>{
+    function sparks(tl,box,start) {
+        if (!box.width) return;
+        if (box.bottom<0 || box.top>innerHeight) return;
+        const count = innerWidth<650?3:6;
+        const fragment = document.createDocumentFragment();
+        const points = Array.from({length:count},(_,i)=>{
             const dot = document.createElement("i");
             dot.className = "spark";
-            dot.style.left = Math.min(innerWidth-4,box.left+box.width*(i+.5)/(innerWidth<650?6:12))+"px";
+            dot.style.left = Math.min(innerWidth-4,box.left+box.width*(i+.5)/count)+"px";
             dot.style.top = box.top+scrollY+box.height*.5+"px";
-            document.body.append(dot);
+            fragment.append(dot);
             return dot;
         });
+        document.body.append(fragment);
         tl.fromTo(points,{x:()=>gsap.utils.random(-85,85),y:()=>gsap.utils.random(-90,90),opacity:0},
             {x:0,y:0,opacity:1,duration:.36,stagger:.012},start)
           .to(points,{opacity:0,duration:.16,onComplete:()=>points.forEach(dot=>dot.remove())},start+.5);
@@ -174,9 +201,7 @@ export function setupAssembly(ready) {
         }
         if (root.closest(excluded) || !root.closest("main,footer")) return;
         if (!root.matches("section,footer,"+selector) && !root.querySelector(selector)) return;
-        const trigger = ScrollTrigger.create({trigger:root,start:"top 98%",once:true,
-            onEnter:self=>{triggers.delete(self); assemble(root);}});
-        if (!trigger.progress) triggers.add(trigger);
+        deferred.observe(root);
     }
     const observer = new MutationObserver(records=>{
         for (const {addedNodes} of records) for (const node of addedNodes)
@@ -185,8 +210,6 @@ export function setupAssembly(ready) {
     function stop() {
         observer.disconnect();
         deferred.disconnect();
-        triggers.forEach(t=>t.kill());
-        triggers.clear();
         live.forEach(t=>t.progress(1));
         live.clear();
         clearTimeout(hide);
